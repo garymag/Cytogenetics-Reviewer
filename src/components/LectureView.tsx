@@ -1,26 +1,34 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  BookOpenCheck,
-  Check,
-  ChevronDown,
-  Copy,
-  Eye,
-  EyeOff,
-  PlayCircle,
-  Search,
-  Sparkles,
-  Table2,
-  Terminal,
-  X,
-} from 'lucide-react';
-import { LECTURES_BY_TOPIC_ID } from '../data/lectures';
+  LectureCallout,
+  LectureCodeExample,
+  LectureCompareTable,
+  LectureSection,
+  TopicId,
+  TopicLecture
+} from '../types/quiz';
 import { TOPICS, TOPICS_BY_ID } from '../data/topics';
-import type { LectureCodeExample, TopicId, TopicLecture } from '../types/quiz';
-import { MomentumProgressBar } from './MomentumIndicators';
+import { LECTURES_BY_TOPIC_ID } from '../data/lectures';
 import { RichText } from './RichText';
+import { MomentumProgressBar } from './MomentumIndicators';
+
+type LectureTextSize = 'normal' | 'large';
+
+const LECTURE_TEXT_SIZE_KEY = 'cytogenetics_lecture_text_size_v1';
+
+function readInitialTextSize(): LectureTextSize {
+  try {
+    if (typeof window !== 'undefined') {
+      const saved = window.localStorage.getItem(LECTURE_TEXT_SIZE_KEY);
+      if (saved === 'large' || saved === 'normal') {
+        return saved;
+      }
+    }
+  } catch {
+    // Ignore storage read errors in restricted contexts
+  }
+  return 'normal';
+}
 
 interface LectureViewProps {
   selectedTopicId: TopicId;
@@ -31,39 +39,66 @@ interface LectureViewProps {
   topicQuestionCounts: Record<TopicId, number>;
 }
 
-function lectureMatchesQuery(topicId: TopicId, lecture: TopicLecture, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
+function sectionMatchesQuery(section: LectureSection, normalizedQuery: string): boolean {
+  if (!normalizedQuery) return false;
+  const haystacks: string[] = [section.title, section.badge ?? '', ...section.paragraphs];
 
-  const topic = TOPICS_BY_ID[topicId];
-  const haystack = [
-    topic.title,
-    topic.shortTitle,
-    topic.description,
-    lecture.subtitle,
-    ...lecture.sourceRefs,
-    ...lecture.summary,
-    ...lecture.keyTakeaways,
-    ...lecture.examples.flatMap((ex) => [ex.title, ex.code, ex.output, ex.caption ?? '']),
-    ...lecture.tables.flatMap((tbl) => [tbl.title, ...tbl.headers, ...tbl.rows.flat()]),
-    ...lecture.examTraps.flatMap((trap) => [trap.title, trap.body]),
-  ]
-    .join(' ')
-    .toLowerCase();
+  if (section.rules) {
+    for (const r of section.rules) {
+      haystacks.push(r.term, r.detail);
+    }
+  }
+  if (section.examples) {
+    for (const ex of section.examples) {
+      haystacks.push(
+        ex.title,
+        ex.languageLabel,
+        ex.caption ?? '',
+        ex.code,
+        ex.output,
+        ...(ex.annotations ?? [])
+      );
+    }
+  }
+  if (section.tables) {
+    for (const tb of section.tables) {
+      haystacks.push(tb.title, tb.caption ?? '', ...tb.headers);
+      for (const row of tb.rows) {
+        haystacks.push(...row);
+      }
+    }
+  }
+  if (section.callouts) {
+    for (const c of section.callouts) {
+      haystacks.push(c.title, c.body);
+    }
+  }
 
-  return haystack.includes(q);
+  return haystacks.some((item) => item.toLowerCase().includes(normalizedQuery));
 }
 
-interface ExampleCardProps {
+function lectureMatchesQuery(lecture: TopicLecture, title: string, normalizedQuery: string): boolean {
+  if (!normalizedQuery) return true;
+  if (
+    title.toLowerCase().includes(normalizedQuery) ||
+    lecture.subtitle.toLowerCase().includes(normalizedQuery) ||
+    lecture.sourceRefs.some((s) => s.toLowerCase().includes(normalizedQuery)) ||
+    lecture.learningOutcomes.some((o) => o.toLowerCase().includes(normalizedQuery))
+  ) {
+    return true;
+  }
+  return lecture.sections.some((sec) => sectionMatchesQuery(sec, normalizedQuery));
+}
+
+const CodeExampleCard: React.FC<{
   example: LectureCodeExample;
-}
-
-function ExampleCard({ example }: ExampleCardProps) {
-  const [showOutput, setShowOutput] = useState(false);
+  textSizeClass: string;
+}> = ({ example, textSizeClass }) => {
+  const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setShowOutput(false);
+    setRevealed(false);
     setCopied(false);
   }, [example.id]);
 
@@ -71,491 +106,699 @@ function ExampleCard({ example }: ExampleCardProps) {
     try {
       await navigator.clipboard.writeText(example.code);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
+      setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Ignore clipboard failures in restricted environments
+      setCopied(false);
     }
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] transition-colors duration-200 dark:border-[#282836] dark:bg-[#0B0B0F]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7E0D4] bg-[#FFFFFF] px-4 py-2.5 dark:border-[#282836] dark:bg-[#15151D]">
+    <div className="rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FFFFFF] dark:bg-[#15151D] overflow-hidden shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#12121A]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded bg-[#7C3AED]/10 px-2 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#6D28D9] dark:bg-[#8B5CF6]/15 dark:text-[#C4B5FD]">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[0.75rem] font-mono font-medium bg-[#7C3AED]/10 dark:bg-[#8B5CF6]/15 text-[#6D28D9] dark:text-[#C4B5FD]">
             {example.languageLabel}
           </span>
-          <h4 className="text-sm font-bold text-[#121216] dark:text-[#FAF7F2]">{example.title}</h4>
+          <h4 className="text-[0.9375rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
+            {example.title}
+          </h4>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#E7E0D4] bg-[#FAF7F2] px-2.5 py-1 text-xs font-semibold tracking-[0.04em] text-[#52505B] transition-colors duration-200 hover:bg-[#F2ECE1] hover:text-[#121216] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[0.75rem] font-medium border border-[#E7E0D4] dark:border-[#282836] bg-[#FFFFFF] dark:bg-[#15151D] text-[#52505B] dark:text-[#A09EAB] hover:text-[#121216] dark:hover:text-[#FAF7F2] hover:bg-[#FAF7F2] dark:hover:bg-[#1E1E2B] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6]"
           >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[#10B981]" />
-                <span className="text-emerald-700 dark:text-[#10B981]">Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                <span>Copy</span>
-              </>
-            )}
+            {copied ? 'Copied' : 'Copy'}
           </button>
-
           <button
             type="button"
-            onClick={() => setShowOutput((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
-              showOutput
-                ? 'border-[#7C3AED] bg-[rgba(124,58,237,0.10)] text-[#6D28D9] hover:bg-[#7C3AED]/15 dark:border-[#8B5CF6] dark:bg-[#8B5CF6]/20 dark:text-[#C4B5FD] dark:hover:bg-[#8B5CF6]/30'
-                : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:border-[#7C3AED]/50 hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#FAF7F2] dark:hover:border-[#8B5CF6]/50 dark:hover:bg-[#1E1E2B]'
-            }`}
+            onClick={() => setRevealed((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[0.75rem] font-semibold bg-[#7C3AED] text-white hover:bg-[#6D28D9] dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6]"
           >
-            {showOutput ? (
-              <>
-                <EyeOff className="h-3.5 w-3.5" />
-                <span>Hide Output</span>
-              </>
-            ) : (
-              <>
-                <Eye className="h-3.5 w-3.5" />
-                <span>Reveal Output</span>
-              </>
-            )}
+            {revealed ? 'Hide Output' : 'Reveal Output'}
           </button>
         </div>
       </div>
 
-      <pre className="!m-0 !rounded-none !border-0 !bg-[#F2ECE1] px-4 py-3.5 font-mono text-[0.875rem] leading-[1.6] tracking-[0em] text-[#121216] dark:!bg-[#07070A] dark:text-[#FAF7F2]">
-        <code>{example.code}</code>
-      </pre>
+      {example.caption && (
+        <p className="px-4 py-2.5 text-[0.8125rem] text-[#52505B] dark:text-[#A09EAB] border-b border-[#E7E0D4]/70 dark:border-[#282836]/70">
+          <RichText text={example.caption} />
+        </p>
+      )}
 
-      {showOutput && (
-        <div className="animate-fade-slide border-t border-[#10B981]/35 bg-[#10B981]/10 px-4 py-3 dark:border-[#10B981]/40 dark:bg-[#10B981]/12">
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.04em] text-emerald-800 dark:text-emerald-300">
-            Expected Output / Result
-          </p>
-          <pre className="!m-0 !rounded-lg !border-[#10B981]/30 !bg-[#FFFFFF]/80 px-3 py-2.5 font-mono text-[0.875rem] leading-[1.6] tracking-[0em] text-[#121216] dark:!bg-[#07070A] dark:text-[#FAF7F2]">
-            <code>{example.output}</code>
+      <div className="bg-[#F2ECE1] dark:bg-[#07070A] px-4 py-3.5 overflow-x-auto">
+        <pre className="m-0 bg-transparent border-0 p-0 text-[0.875rem] leading-[1.65] font-mono text-[#121216] dark:text-[#F4F1FA] whitespace-pre">
+          {example.code}
+        </pre>
+      </div>
+
+      {revealed && (
+        <div className="border-t border-[#10B981]/30 dark:border-[#34D399]/30 bg-[#ECFDF5] dark:bg-[#064E3B]/25 px-4 py-3.5">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="text-[0.75rem] font-bold uppercase tracking-wider text-[#047857] dark:text-[#34D399]">
+              Expected Output / Verification
+            </span>
+          </div>
+          <pre className="m-0 bg-transparent border-0 p-0 text-[0.875rem] leading-[1.6] font-mono text-[#065F46] dark:text-[#A7F3D0] whitespace-pre-wrap">
+            {example.output}
           </pre>
         </div>
       )}
 
-      {example.caption && (
-        <div className="border-t border-[#E7E0D4]/80 bg-[#FFFFFF]/70 px-4 py-1.5 text-xs font-medium text-[#52505B] dark:border-[#282836] dark:bg-[#15151D]/60 dark:text-[#A09EAB]">
-          {example.caption}
+      {example.annotations && example.annotations.length > 0 && (
+        <div className="border-t border-[#E7E0D4] dark:border-[#282836] px-4 py-3.5 bg-[#FAF7F2]/60 dark:bg-[#101017]">
+          <p className="text-[0.75rem] font-semibold uppercase tracking-wider text-[#52505B] dark:text-[#A09EAB] mb-2">
+            Line-by-Line Walkthrough
+          </p>
+          <ol className={`space-y-1.5 list-decimal pl-5 max-w-[65ch] ${textSizeClass} leading-[1.65] text-[#52505B] dark:text-[#A09EAB]`}>
+            {example.annotations.map((note, idx) => (
+              <li key={idx}>
+                <RichText text={note} />
+              </li>
+            ))}
+          </ol>
         </div>
       )}
     </div>
   );
-}
+};
 
-export function LectureView({
+const ComparisonTableCard: React.FC<{ table: LectureCompareTable }> = ({ table }) => (
+  <div className="rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FFFFFF] dark:bg-[#15151D] overflow-hidden">
+    <div className="px-4 py-3 border-b border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#12121A]">
+      <h4 className="text-[0.9375rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
+        {table.title}
+      </h4>
+      {table.caption && (
+        <p className="mt-1 text-[0.8125rem] text-[#52505B] dark:text-[#A09EAB]">
+          <RichText text={table.caption} />
+        </p>
+      )}
+    </div>
+    <div className="overflow-x-auto">
+      <table className="w-full text-left border-collapse text-[0.875rem]">
+        <thead>
+          <tr className="bg-[#7C3AED]/[0.08] dark:bg-[#8B5CF6]/[0.15] border-b border-[#E7E0D4] dark:border-[#282836]">
+            {table.headers.map((header, idx) => (
+              <th
+                key={idx}
+                className="px-4 py-3 font-semibold text-[#5B21B6] dark:text-[#DDD6FE] whitespace-nowrap"
+              >
+                {header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-[#E7E0D4] dark:divide-[#282836]">
+          {table.rows.map((row, rowIdx) => (
+            <tr
+              key={rowIdx}
+              className="hover:bg-[#FAF7F2]/80 dark:hover:bg-[#1E1E2B]/60 transition-colors"
+            >
+              {row.map((cell, cellIdx) => (
+                <td
+                  key={cellIdx}
+                  className={`px-4 py-3 align-top leading-[1.6] ${
+                    cellIdx === 0
+                      ? 'font-semibold text-[#121216] dark:text-[#FAF7F2] min-w-[9rem]'
+                      : 'text-[#52505B] dark:text-[#A09EAB]'
+                  }`}
+                >
+                  <RichText text={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
+
+const CalloutCard: React.FC<{
+  callout: LectureCallout;
+  textSizeClass: string;
+}> = ({ callout, textSizeClass }) => {
+  const isTrap = callout.kind === 'trap';
+
+  return (
+    <div
+      className={
+        isTrap
+          ? 'rounded-r-xl border border-[#EC4899]/25 dark:border-[#F472B6]/30 border-l-4 border-l-[#EC4899] dark:border-l-[#F472B6] bg-[#FDF2F8] dark:bg-[#831843]/20 p-5'
+          : 'rounded-r-xl border border-[#FACC15]/40 dark:border-[#FACC15]/30 border-l-4 border-l-[#FACC15] dark:border-l-[#FACC15] bg-[#FEFCE8] dark:bg-[#713F12]/25 p-5'
+      }
+    >
+      <div className="flex items-center gap-2 mb-1.5">
+        <span
+          className={`inline-flex items-center px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider ${
+            isTrap
+              ? 'bg-[#EC4899]/15 dark:bg-[#F472B6]/20 text-[#BE185D] dark:text-[#F472B6]'
+              : 'bg-[#FACC15]/30 dark:bg-[#FACC15]/20 text-[#A16207] dark:text-[#FACC15]'
+          }`}
+        >
+          {isTrap ? 'Exam Trap' : 'Key Rule of Thumb'}
+        </span>
+      </div>
+      <h4
+        className={`text-[0.9375rem] font-semibold mb-1.5 ${
+          isTrap
+            ? 'text-[#BE185D] dark:text-[#F9A8D4]'
+            : 'text-[#A16207] dark:text-[#FACC15]'
+        }`}
+      >
+        {callout.title}
+      </h4>
+      <p
+        className={`max-w-[65ch] ${textSizeClass} leading-[1.7] text-[#121216] dark:text-[#FAF7F2]/90`}
+      >
+        <RichText text={callout.body} />
+      </p>
+    </div>
+  );
+};
+
+export const LectureView: React.FC<LectureViewProps> = ({
   selectedTopicId,
   onSelectTopic,
   reviewedTopics,
   onToggleReviewed,
   onQuizTopic,
-  topicQuestionCounts,
-}: LectureViewProps) {
+  topicQuestionCounts
+}) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [textSize, setTextSize] = useState<LectureTextSize>(readInitialTextSize);
+
+  const handleTextSizeChange = (next: LectureTextSize) => {
+    setTextSize(next);
+    try {
+      window.localStorage.setItem(LECTURE_TEXT_SIZE_KEY, next);
+    } catch {
+      // Ignore storage write errors
+    }
+  };
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredTopics = useMemo(() => {
-    return TOPICS.filter((t) =>
-      lectureMatchesQuery(t.id, LECTURES_BY_TOPIC_ID[t.id], searchQuery),
-    );
-  }, [searchQuery]);
+    if (!normalizedQuery) return TOPICS;
+    return TOPICS.filter((topic) => {
+      const lecture = LECTURES_BY_TOPIC_ID[topic.id];
+      return lectureMatchesQuery(lecture, topic.title, normalizedQuery);
+    });
+  }, [normalizedQuery]);
 
-  const activeTopic = TOPICS_BY_ID[selectedTopicId];
-  const activeLecture = LECTURES_BY_TOPIC_ID[selectedTopicId];
+  const currentTopic = TOPICS_BY_ID[selectedTopicId];
+  const currentLecture = LECTURES_BY_TOPIC_ID[selectedTopicId];
+  const currentIndex = TOPICS.findIndex((t) => t.id === selectedTopicId);
+  const prevTopic = currentIndex > 0 ? TOPICS[currentIndex - 1] : null;
+  const nextTopic =
+    currentIndex >= 0 && currentIndex < TOPICS.length - 1 ? TOPICS[currentIndex + 1] : null;
+
   const isReviewed = reviewedTopics.includes(selectedTopicId);
+  const reviewedPercent = Math.round((reviewedTopics.length / TOPICS.length) * 100);
+  const textSizeClass = textSize === 'large' ? 'text-[1.0625rem]' : 'text-[0.9375rem]';
 
-  const currentIdx = TOPICS.findIndex((t) => t.id === selectedTopicId);
-  const prevTopic = currentIdx > 0 ? TOPICS[currentIdx - 1] : null;
-  const nextTopic = currentIdx < TOPICS.length - 1 ? TOPICS[currentIdx + 1] : null;
+  const matchingSectionIds = useMemo(() => {
+    if (!normalizedQuery) return new Set<string>();
+    return new Set(
+      currentLecture.sections
+        .filter((sec) => sectionMatchesQuery(sec, normalizedQuery))
+        .map((sec) => sec.id)
+    );
+  }, [currentLecture.sections, normalizedQuery]);
 
-  const reviewedPct = Math.round((reviewedTopics.length / TOPICS.length) * 100);
-
-  const handleSelect = (topicId: TopicId) => {
+  const handleSelectTopic = (topicId: TopicId) => {
     onSelectTopic(topicId);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleJumpToSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
-    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-      {/* Left Column: Sticky Topic Sidebar (Collapsible on Mobile) */}
-      <aside className="w-full lg:sticky lg:top-24 lg:w-72 lg:shrink-0">
-        <div className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 dark:border-[#282836] dark:bg-[#15151D]">
-          {/* Search Input */}
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52505B] dark:text-[#A09EAB]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search topics or terms..."
-              aria-label="Search lecture topics or terms"
-              className="w-full rounded-xl border border-[#E7E0D4] bg-[#F2ECE1]/70 py-2 pl-9 pr-8 text-sm font-medium text-[#121216] caret-[#7C3AED] placeholder:text-[#52505B]/75 outline-none transition-colors duration-200 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-[#282836] dark:bg-[#07070A] dark:text-[#FAF7F2] dark:caret-[#8B5CF6] dark:placeholder:text-[#A09EAB]/75 dark:focus:border-[#8B5CF6] dark:focus:bg-[#0B0B0F] dark:focus:ring-[#8B5CF6]/25"
-            />
-            {searchQuery && (
+    <div className="space-y-6">
+      {/* Top Lecture Progress & Controls Strip */}
+      <div className="bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-[1.125rem] font-bold text-[#121216] dark:text-[#FAF7F2]">
+              Complete Cytogenetics Study Reference
+            </h2>
+            <p className="text-[0.875rem] text-[#52505B] dark:text-[#A09EAB]">
+              All 6 course modules reconstructed 1-to-1 from every lecture slide & reading material
+              before quizzing.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {/* Persisted Normal / Large Reading Size Toggle */}
+            <div
+              className="inline-flex items-center rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] p-0.5"
+              role="group"
+              aria-label="Lecture reading font size"
+            >
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#52505B] transition-colors duration-200 hover:bg-[#E7E0D4]/60 hover:text-[#121216] dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]"
+                onClick={() => handleTextSizeChange('normal')}
+                className={`px-2.5 py-1 rounded-md text-[0.75rem] font-semibold transition-colors ${
+                  textSize === 'normal'
+                    ? 'bg-[#7C3AED] text-white dark:bg-[#8B5CF6]'
+                    : 'text-[#52505B] dark:text-[#A09EAB] hover:text-[#121216] dark:hover:text-[#FAF7F2]'
+                }`}
               >
-                <X className="h-3.5 w-3.5" />
+                Normal Text
               </button>
-            )}
-          </div>
-
-          {/* Reviewed Progress */}
-          <div className="mt-4 border-b border-[#E7E0D4]/70 pb-3.5 dark:border-[#282836]">
-            <MomentumProgressBar
-              percentage={reviewedPct}
-              label="Lectures Reviewed"
-              rightLabel={`${reviewedTopics.length}/${TOPICS.length}`}
-              size="sm"
-              ariaLabel="Reviewed lectures progress"
-            />
-          </div>
-
-          {/* Mobile Collapse Toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            className="mt-3 flex w-full items-center justify-between rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-3.5 py-2.5 text-left text-xs font-semibold tracking-[0.04em] text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] lg:hidden dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
-          >
-            <span>Topic: {activeTopic.shortTitle}</span>
-            <ChevronDown
-              className={`h-4 w-4 transition-transform duration-200 ${
-                mobileMenuOpen ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
-
-          {/* Topic List */}
-          <nav
-            aria-label="Lecture topics"
-            className={`mt-3 space-y-1.5 ${mobileMenuOpen ? 'block' : 'hidden lg:block'}`}
-          >
-            {filteredTopics.length === 0 ? (
-              <p className="py-4 text-center text-xs font-medium text-[#52505B] dark:text-[#A09EAB]">
-                No topics match "{searchQuery}".
-              </p>
-            ) : (
-              filteredTopics.map((topic) => {
-                const isActive = topic.id === selectedTopicId;
-                const topicReviewed = reviewedTopics.includes(topic.id);
-                const idx = TOPICS.findIndex((t) => t.id === topic.id) + 1;
-
-                return (
-                  <button
-                    key={topic.id}
-                    type="button"
-                    onClick={() => handleSelect(topic.id)}
-                    className={`flex w-full items-start justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors duration-200 ${
-                      isActive
-                        ? 'border-[#7C3AED] bg-[rgba(124,58,237,0.10)] text-[#121216] ring-1 ring-[#7C3AED]/25 dark:border-[#8B5CF6] dark:bg-[#8B5CF6]/15 dark:text-[#FAF7F2]'
-                        : 'border-transparent bg-transparent text-[#52505B] hover:border-[#E7E0D4] hover:bg-[#FAF7F2] hover:text-[#121216] dark:text-[#A09EAB] dark:hover:border-[#282836] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]'
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`font-mono text-xs font-semibold tabular-nums ${
-                            isActive
-                              ? 'text-[#7C3AED] dark:text-[#C4B5FD]'
-                              : 'text-[#52505B] dark:text-[#A09EAB]'
-                          }`}
-                        >
-                          0{idx}
-                        </span>
-                        <span className="truncate text-sm font-semibold">{topic.shortTitle}</span>
-                      </div>
-                      <p className="mt-0.5 text-xs font-medium tabular-nums text-[#52505B] dark:text-[#A09EAB]">
-                        {topicQuestionCounts[topic.id] ?? 0} practice items
-                      </p>
-                    </div>
-
-                    {topicReviewed && (
-                      <span
-                        title="Marked as reviewed"
-                        className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border border-[#FACC15]/70 bg-[#FACC15]/25 px-1.5 py-0.5 text-xs font-semibold tracking-[0.04em] text-[#A16207] dark:border-[#FACC15]/50 dark:bg-[#FACC15]/15 dark:text-[#FACC15]"
-                      >
-                        <Check className="h-3 w-3" />
-                      </span>
-                    )}
-                  </button>
-                );
-              })
-            )}
-          </nav>
-        </div>
-      </aside>
-
-      {/* Right Column: Centered Reading Pane (65ch measure) */}
-      <article className="min-w-0 flex-1 space-y-6">
-        {/* Top Lecture Header Card */}
-        <header className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-5 shadow-xs transition-colors duration-200 sm:p-7 dark:border-[#282836] dark:bg-[#15151D]">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] ${activeTopic.badgeClass}`}
+              <button
+                type="button"
+                onClick={() => handleTextSizeChange('large')}
+                className={`px-2.5 py-1 rounded-md text-[0.75rem] font-semibold transition-colors ${
+                  textSize === 'large'
+                    ? 'bg-[#7C3AED] text-white dark:bg-[#8B5CF6]'
+                    : 'text-[#52505B] dark:text-[#A09EAB] hover:text-[#121216] dark:hover:text-[#FAF7F2]'
+                }`}
               >
-                Module {currentIdx + 1} of {TOPICS.length}
-              </span>
-              {isReviewed && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#FACC15] bg-[#FACC15] px-2.5 py-0.5 text-xs font-semibold tracking-[0.04em] text-[#121216] dark:text-[#0B0B0F]">
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Reviewed</span>
-                </span>
-              )}
+                Large Text
+              </button>
             </div>
 
-            <span className="text-xs font-semibold tracking-[0.04em] tabular-nums text-[#52505B] dark:text-[#A09EAB]">
-              {topicQuestionCounts[selectedTopicId] ?? 0} quiz items linked
-            </span>
-          </div>
-
-          <h2 className="mt-3 text-[1.25rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#121216] sm:text-[1.5rem] dark:text-[#FAF7F2]">
-            {activeTopic.title}
-          </h2>
-          <p className="mt-1.5 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] text-[#52505B] dark:text-[#A09EAB]">
-            {activeLecture.subtitle}
-          </p>
-
-          <div className="mt-3 flex flex-wrap gap-2">
-            {activeLecture.sourceRefs.map((ref) => (
-              <span
-                key={ref}
-                className="rounded-md border border-[#E7E0D4] bg-[#FAF7F2] px-2 py-0.5 text-xs font-semibold tracking-[0.04em] text-[#52505B] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#A09EAB]"
-              >
-                {ref}
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#7C3AED]/10 dark:bg-[#8B5CF6]/15 text-[#7C3AED] dark:text-[#C4B5FD] text-[0.8125rem] font-semibold">
+              <span>
+                {reviewedTopics.length} / {TOPICS.length} Topics Reviewed
               </span>
-            ))}
+            </div>
           </div>
+        </div>
+        <MomentumProgressBar
+          percentage={reviewedPercent}
+          size="sm"
+          ariaLabel="Lecture topics reviewed progress"
+        />
+      </div>
 
-          {/* Top Action Bar */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E7E0D4]/70 pt-4 dark:border-[#282836]">
-            <button
-              type="button"
-              onClick={() => onToggleReviewed(selectedTopicId)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors duration-200 ${
-                isReviewed
-                  ? 'border-[#FACC15] bg-[#FACC15]/25 text-[#A16207] hover:bg-[#FACC15]/35 dark:border-[#FACC15]/60 dark:bg-[#FACC15]/15 dark:text-[#FACC15] dark:hover:bg-[#FACC15]/25'
-                  : 'border-[#E7E0D4] bg-[#FAF7F2] text-[#121216] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]'
-              }`}
+      {/* Main Two-Column Desktop Reading Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Sticky Topic Sidebar (Desktop) & Collapsible Drawer (Mobile) */}
+        <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+          <div className="bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-4 shadow-xs space-y-3">
+            {/* Search Input */}
+            <div className="relative">
+              <label htmlFor="lecture-topic-search" className="sr-only">
+                Search lecture topics, terms, enzymes, and syndromes
+              </label>
+              <input
+                id="lecture-topic-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter terms (e.g. Kozak, Taq, Trisomy 21, Moore)..."
+                className="w-full rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] px-3.5 py-2 text-[0.875rem] text-[#121216] dark:text-[#FAF7F2] placeholder-[#52505B] dark:placeholder-[#A09EAB] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#8B5CF6]"
+              />
+            </div>
+
+            {/* Mobile Toggle Button */}
+            <div className="lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] text-[0.875rem] font-semibold text-[#121216] dark:text-[#FAF7F2]"
+              >
+                <span>Topic: {currentTopic.title}</span>
+                <span>{mobileMenuOpen ? '▲' : '▼'}</span>
+              </button>
+            </div>
+
+            {/* Topic Navigation List */}
+            <nav
+              aria-label="Lecture topics"
+              className={`${mobileMenuOpen ? 'block' : 'hidden'} lg:block space-y-1.5`}
             >
-              <BookOpenCheck className="h-4 w-4" />
-              <span>{isReviewed ? 'Reviewed ✓' : 'Mark as Reviewed'}</span>
-            </button>
+              {filteredTopics.length === 0 ? (
+                <div className="text-[0.875rem] text-[#52505B] dark:text-[#A09EAB] px-2 py-3 space-y-2">
+                  <p>No lecture topics matched "{searchQuery}".</p>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="text-[0.8125rem] font-semibold text-[#7C3AED] dark:text-[#A78BFA] hover:underline"
+                  >
+                    Reset search filter
+                  </button>
+                </div>
+              ) : (
+                filteredTopics.map((topic) => {
+                  const active = topic.id === selectedTopicId;
+                  const topicReviewed = reviewedTopics.includes(topic.id);
+                  const lecture = LECTURES_BY_TOPIC_ID[topic.id];
+                  const matchCount = normalizedQuery
+                    ? lecture.sections.filter((s) => sectionMatchesQuery(s, normalizedQuery)).length
+                    : 0;
 
-            <button
-              type="button"
-              onClick={() => onQuizTopic(selectedTopicId)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-4 py-2 text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
-            >
-              <PlayCircle className="h-4 w-4" />
-              <span>Quiz This Topic</span>
-            </button>
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() => handleSelectTopic(topic.id)}
+                      className={`w-full text-left px-3.5 py-2.5 rounded-lg border transition-all flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6] ${
+                        active
+                          ? 'bg-[#7C3AED]/10 dark:bg-[#8B5CF6]/15 border-[#7C3AED] dark:border-[#8B5CF6] text-[#121216] dark:text-[#FAF7F2] shadow-xs'
+                          : 'bg-transparent border-transparent hover:bg-[#FAF7F2] dark:hover:bg-[#1E1E2B] text-[#52505B] dark:text-[#A09EAB] hover:text-[#121216] dark:hover:text-[#FAF7F2]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[0.875rem] font-semibold truncate">
+                            {topic.title}
+                          </span>
+                          {matchCount > 0 && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-semibold bg-[#7C3AED]/15 dark:bg-[#8B5CF6]/25 text-[#6D28D9] dark:text-[#DDD6FE]">
+                              {matchCount}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[0.75rem] text-[#52505B] dark:text-[#A09EAB]">
+                          {lecture.sections.length} sections · {topicQuestionCounts[topic.id]} Qs
+                        </span>
+                      </div>
+
+                      {topicReviewed && (
+                        <span
+                          title="Reviewed"
+                          className="shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#FACC15] text-[#121216] text-[0.6875rem] font-bold"
+                        >
+                          ✓
+                        </span>
+                      )}
+                    </button>
+                  );
+                })
+              )}
+            </nav>
           </div>
-        </header>
+        </aside>
 
-        {/* Block 1: Core Concept Summary */}
-        <section className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-5 shadow-xs transition-colors duration-200 sm:p-7 dark:border-[#282836] dark:bg-[#15151D]">
-          <div className="flex items-center gap-2 border-b border-[#E7E0D4]/70 pb-3 dark:border-[#282836]">
-            <Sparkles className="h-4 w-4 text-[#7C3AED] dark:text-[#8B5CF6]" />
-            <h3 className="text-[1rem] font-semibold leading-[1.55] tracking-[-0.01em] text-[#121216] sm:text-[1.125rem] dark:text-[#FAF7F2]">
-              1. Core Concept Summary
-            </h3>
-          </div>
+        {/* Main Reading Pane */}
+        <article className="lg:col-span-8 bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-6 sm:p-8 shadow-xs space-y-8">
+          {/* Search mismatch helper banner */}
+          {normalizedQuery &&
+            !lectureMatchesQuery(currentLecture, currentTopic.title, normalizedQuery) &&
+            filteredTopics.length > 0 && (
+              <div className="rounded-lg border border-[#7C3AED]/30 dark:border-[#8B5CF6]/30 bg-[#7C3AED]/[0.06] dark:bg-[#8B5CF6]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[0.875rem]">
+                <span className="text-[#121216] dark:text-[#FAF7F2]">
+                  "{searchQuery}" matched{' '}
+                  <strong>
+                    {filteredTopics.length} other module
+                    {filteredTopics.length > 1 ? 's' : ''}
+                  </strong>
+                  .
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleSelectTopic(filteredTopics[0].id)}
+                  className="font-semibold text-[#7C3AED] dark:text-[#C4B5FD] hover:underline"
+                >
+                  Jump to {filteredTopics[0].title} →
+                </button>
+              </div>
+            )}
 
-          <div className="mt-4 max-w-[65ch] space-y-3.5 text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] text-[#52505B] dark:text-[#A09EAB]">
-            {activeLecture.summary.map((para, idx) => (
-              <p key={idx}>
-                <RichText text={para} />
-              </p>
-            ))}
-          </div>
+          {/* Topic Header & Action Controls */}
+          <header className="space-y-4 border-b border-[#E7E0D4] dark:border-[#282836] pb-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.75rem] font-semibold bg-[#7C3AED]/10 dark:bg-[#8B5CF6]/15 text-[#7C3AED] dark:text-[#C4B5FD]">
+                  Module {currentIndex + 1} of {TOPICS.length} · {currentLecture.sections.length}{' '}
+                  Sections
+                </span>
+                {isReviewed && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[0.75rem] font-bold bg-[#FACC15] text-[#121216]">
+                    ★ Reviewed
+                  </span>
+                )}
+              </div>
 
-          <div className="mt-5 max-w-[65ch] rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] p-4 dark:border-[#282836] dark:bg-[#0B0B0F]/60">
-            <h4 className="text-xs font-semibold uppercase tracking-[0.04em] text-[#7C3AED] dark:text-[#C4B5FD]">
-              Key Takeaways to Lock In
-            </h4>
-            <ul className="mt-2.5 space-y-2 text-[0.9375rem] font-normal leading-[1.6] tracking-[0.005em] text-[#121216] dark:text-[#FAF7F2]">
-              {activeLecture.keyTakeaways.map((point, idx) => (
-                <li key={idx} className="flex items-start gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onToggleReviewed(selectedTopicId)}
+                  className={`px-3 py-1.5 rounded-lg text-[0.8125rem] font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6] ${
+                    isReviewed
+                      ? 'bg-[#FACC15]/25 border-[#FACC15] text-[#854D0E] dark:text-[#FACC15] hover:bg-[#FACC15]/35 dark:hover:bg-[#FACC15]/30'
+                      : 'bg-[#FAF7F2] dark:bg-[#0B0B0F] border-[#E7E0D4] dark:border-[#282836] text-[#52505B] dark:text-[#A09EAB] hover:text-[#121216] dark:hover:text-[#FAF7F2] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B]'
+                  }`}
+                >
+                  {isReviewed ? 'Reviewed ✓' : 'Mark as Reviewed'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onQuizTopic(selectedTopicId)}
+                  className="px-3.5 py-1.5 rounded-lg text-[0.8125rem] font-semibold bg-[#EA580C] hover:bg-[#C2410C] text-white dark:bg-[#F97316] dark:hover:bg-[#FB923C] dark:text-[#0B0B0F] transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] dark:focus-visible:ring-[#F97316]"
+                >
+                  Quiz This Topic ({topicQuestionCounts[selectedTopicId]} Qs)
+                </button>
+              </div>
+            </div>
+
+            <h1 className="text-[1.25rem] sm:text-[1.5rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#121216] dark:text-[#FAF7F2]">
+              {currentTopic.title}
+            </h1>
+            <p className={`max-w-[65ch] ${textSizeClass} leading-[1.65] text-[#52505B] dark:text-[#A09EAB]`}>
+              <RichText text={currentLecture.subtitle} />
+            </p>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {currentLecture.sourceRefs.map((ref) => (
+                <span
+                  key={ref}
+                  className="text-[0.75rem] px-2.5 py-0.5 rounded bg-[#FAF7F2] dark:bg-[#0B0B0F] border border-[#E7E0D4] dark:border-[#282836] text-[#52505B] dark:text-[#A09EAB]"
+                >
+                  Source: {ref}
+                </span>
+              ))}
+            </div>
+          </header>
+
+          {/* Learning Outcomes Banner */}
+          <div className="rounded-xl border border-[#7C3AED]/20 dark:border-[#8B5CF6]/25 bg-[#7C3AED]/[0.04] dark:bg-[#8B5CF6]/[0.08] p-5 space-y-3">
+            <h2 className="text-[0.875rem] font-bold uppercase tracking-wider text-[#6D28D9] dark:text-[#C4B5FD]">
+              Module Learning Objectives
+            </h2>
+            <ul className={`space-y-2 max-w-[65ch] ${textSizeClass} leading-[1.65] text-[#121216] dark:text-[#FAF7F2]/90`}>
+              {currentLecture.learningOutcomes.map((outcome, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7C3AED] dark:bg-[#8B5CF6]" />
                   <span>
-                    <RichText text={point} />
+                    <RichText text={outcome} />
                   </span>
                 </li>
               ))}
             </ul>
           </div>
-        </section>
 
-        {/* Block 2: Syntax, Sequences & Worked Examples */}
-        <section className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-5 shadow-xs transition-colors duration-200 sm:p-7 dark:border-[#282836] dark:bg-[#15151D]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7E0D4]/70 pb-3 dark:border-[#282836]">
-            <div className="flex items-center gap-2">
-              <Terminal className="h-4 w-4 text-[#7C3AED] dark:text-[#8B5CF6]" />
-              <h3 className="text-[1rem] font-semibold leading-[1.55] tracking-[-0.01em] text-[#121216] sm:text-[1.125rem] dark:text-[#FAF7F2]">
-                2. Syntax &amp; Worked Examples
-              </h3>
+          {/* Clickable Sub-Section Mini-Outline ("In This Module") */}
+          <nav
+            aria-label="In This Module"
+            className="rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0F0F15] p-4 space-y-2.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[0.75rem] font-bold uppercase tracking-wider text-[#52505B] dark:text-[#A09EAB]">
+                In This Module — Jump to Section
+              </span>
+              {normalizedQuery && matchingSectionIds.size > 0 && (
+                <span className="text-[0.75rem] font-semibold text-[#7C3AED] dark:text-[#C4B5FD]">
+                  {matchingSectionIds.size} section match
+                  {matchingSectionIds.size > 1 ? 'es' : ''}
+                </span>
+              )}
             </div>
-            <span className="text-xs font-semibold tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
-              Predict output before revealing
-            </span>
-          </div>
+            <div className="flex flex-wrap gap-2">
+              {currentLecture.sections.map((section) => {
+                const isMatch = matchingSectionIds.has(section.id);
+                return (
+                  <button
+                    key={section.id}
+                    type="button"
+                    onClick={() => handleJumpToSection(section.id)}
+                    className={`px-3 py-1.5 rounded-lg text-[0.8125rem] font-medium border transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6] ${
+                      isMatch
+                        ? 'bg-[#7C3AED]/15 dark:bg-[#8B5CF6]/25 border-[#7C3AED] dark:border-[#8B5CF6] text-[#5B21B6] dark:text-[#DDD6FE] font-semibold'
+                        : 'bg-[#FFFFFF] dark:bg-[#15151D] border-[#E7E0D4] dark:border-[#282836] text-[#121216] dark:text-[#FAF7F2] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B]'
+                    }`}
+                  >
+                    {section.title}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
 
-          <div className="mt-4 space-y-4">
-            {activeLecture.examples.map((example) => (
-              <ExampleCard key={example.id} example={example} />
-            ))}
-          </div>
-        </section>
+          {/* Major Zero-Omission Content Sections */}
+          <div className="space-y-8">
+            {currentLecture.sections.map((section, secIdx) => {
+              const isMatch = matchingSectionIds.has(section.id);
 
-        {/* Block 3: Quick-Compare Tables */}
-        <section className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-5 shadow-xs transition-colors duration-200 sm:p-7 dark:border-[#282836] dark:bg-[#15151D]">
-          <div className="flex items-center gap-2 border-b border-[#E7E0D4]/70 pb-3 dark:border-[#282836]">
-            <Table2 className="h-4 w-4 text-[#7C3AED] dark:text-[#8B5CF6]" />
-            <h3 className="text-[1rem] font-semibold leading-[1.55] tracking-[-0.01em] text-[#121216] sm:text-[1.125rem] dark:text-[#FAF7F2]">
-              3. Quick-Compare Tables
-            </h3>
-          </div>
+              return (
+                <section
+                  key={section.id}
+                  id={section.id}
+                  className={`scroll-mt-24 space-y-5 ${
+                    secIdx > 0 ? 'pt-8 border-t border-[#E7E0D4] dark:border-[#282836]' : ''
+                  } ${
+                    isMatch
+                      ? 'rounded-xl ring-2 ring-[#7C3AED]/40 dark:ring-[#8B5CF6]/50 p-4 -mx-4 bg-[#7C3AED]/[0.02] dark:bg-[#8B5CF6]/[0.04]'
+                      : ''
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-[1.125rem] font-semibold leading-[1.35] tracking-[-0.01em] text-[#121216] dark:text-[#FAF7F2]">
+                      {section.title}
+                    </h2>
+                    {section.badge && (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.75rem] font-semibold bg-[#FAF7F2] dark:bg-[#0B0B0F] border border-[#E7E0D4] dark:border-[#282836] text-[#52505B] dark:text-[#A09EAB]">
+                        {section.badge}
+                      </span>
+                    )}
+                  </div>
 
-          <div className="mt-4 space-y-6">
-            {activeLecture.tables.map((table) => (
-              <div key={table.id}>
-                <h4 className="mb-2.5 text-sm font-bold text-[#121216] dark:text-[#FAF7F2]">
-                  {table.title}
-                </h4>
-                <div className="overflow-x-auto rounded-xl border border-[#E7E0D4] dark:border-[#282836]">
-                  <table className="w-full text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-[#E7E0D4] bg-[#F2ECE1]/70 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:border-[#282836] dark:bg-[#07070A] dark:text-[#A09EAB]">
-                        {table.headers.map((header) => (
-                          <th key={header} className="px-4 py-2.5">
-                            {header}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E7E0D4]/70 dark:divide-[#282836]">
-                      {table.rows.map((row, rIdx) => (
-                        <tr
+                  {/* Detailed Concept Paragraphs (max-w-65ch) */}
+                  <div className="space-y-4">
+                    {section.paragraphs.map((para, pIdx) => (
+                      <p
+                        key={pIdx}
+                        className={`max-w-[65ch] ${textSizeClass} leading-[1.7] text-[#121216] dark:text-[#FAF7F2]/90`}
+                      >
+                        <RichText text={para} />
+                      </p>
+                    ))}
+                  </div>
+
+                  {/* Bold Lead-In Rule Lists (max-w-65ch) */}
+                  {section.rules && section.rules.length > 0 && (
+                    <ul className="space-y-3 max-w-[65ch]">
+                      {section.rules.map((rule, rIdx) => (
+                        <li
                           key={rIdx}
-                          className={
-                            rIdx % 2 === 1
-                              ? 'bg-[#FAF7F2]/60 dark:bg-[#0B0B0F]/35'
-                              : 'bg-[#FFFFFF] dark:bg-[#15151D]'
-                          }
+                          className={`flex items-start gap-2.5 ${textSizeClass} leading-[1.7] text-[#121216] dark:text-[#FAF7F2]/90`}
                         >
-                          {row.map((cell, cIdx) => (
-                            <td
-                              key={cIdx}
-                              className={`px-4 py-2.5 align-top text-[0.875rem] leading-[1.55] ${
-                                cIdx === 0
-                                  ? 'font-semibold text-[#121216] dark:text-[#FAF7F2]'
-                                  : 'font-normal text-[#52505B] dark:text-[#A09EAB]'
-                              }`}
-                            >
-                              {cell}
-                            </td>
-                          ))}
-                        </tr>
+                          <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7C3AED] dark:bg-[#8B5CF6]" />
+                          <div>
+                            <strong className="font-semibold text-[#121216] dark:text-[#FAF7F2]">
+                              {rule.term}:
+                            </strong>{' '}
+                            <span className="text-[#52505B] dark:text-[#D1CFE0]">
+                              <RichText text={rule.detail} />
+                            </span>
+                          </div>
+                        </li>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+                    </ul>
+                  )}
 
-        {/* Block 4: Exam Trap Callouts */}
-        <section className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-5 shadow-xs transition-colors duration-200 sm:p-7 dark:border-[#282836] dark:bg-[#15151D]">
-          <div className="flex items-center gap-2 border-b border-[#E7E0D4]/70 pb-3 dark:border-[#282836]">
-            <AlertTriangle className="h-4 w-4 text-[#EC4899] dark:text-[#F472B6]" />
-            <h3 className="text-[1rem] font-semibold leading-[1.55] tracking-[-0.01em] text-[#121216] sm:text-[1.125rem] dark:text-[#FAF7F2]">
-              4. Exam Trap Callouts
-            </h3>
+                  {/* Developer-Grade Annotated Code / Trace Cards */}
+                  {section.examples && section.examples.length > 0 && (
+                    <div className="space-y-5">
+                      {section.examples.map((ex) => (
+                        <CodeExampleCard
+                          key={ex.id}
+                          example={ex}
+                          textSizeClass={textSizeClass}
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Full Comparison & Reference Tables */}
+                  {section.tables && section.tables.length > 0 && (
+                    <div className="space-y-5">
+                      {section.tables.map((table) => (
+                        <ComparisonTableCard key={table.id} table={table} />
+                      ))}
+                    </div>
+                  )}
+
+                  {/* High-Signal Callouts: Exam Traps & Key Rules of Thumb */}
+                  {section.callouts && section.callouts.length > 0 && (
+                    <div className="space-y-4">
+                      {section.callouts.map((callout) => (
+                        <CalloutCard
+                          key={callout.id}
+                          callout={callout}
+                          textSizeClass={textSizeClass}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
           </div>
 
-          <div className="mt-4 space-y-3">
-            {activeLecture.examTraps.map((trap) => (
-              <div
-                key={trap.id}
-                className="rounded-xl border border-[#EC4899]/35 border-l-4 border-l-[#EC4899] bg-[#EC4899]/[0.07] p-4 dark:border-[#F472B6]/35 dark:border-l-[#F472B6] dark:bg-[#F472B6]/10"
-              >
-                <h4 className="text-sm font-bold text-[#BE185D] dark:text-[#F472B6]">
-                  {trap.title}
-                </h4>
-                <p className="mt-1 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] text-[#121216] dark:text-[#FAF7F2]">
-                  <RichText text={trap.body} />
+          {/* Bottom Action Strip + Previous / Next Module Navigation */}
+          <footer className="pt-6 border-t border-[#E7E0D4] dark:border-[#282836] flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FAF7F2] dark:bg-[#0B0B0F] border border-[#E7E0D4] dark:border-[#282836] p-4">
+              <div>
+                <p className="text-[0.9375rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
+                  Finished reading {currentTopic.title}?
+                </p>
+                <p className="text-[0.8125rem] text-[#52505B] dark:text-[#A09EAB]">
+                  Mark this topic reviewed or drill all {topicQuestionCounts[selectedTopicId]}{' '}
+                  questions immediately.
                 </p>
               </div>
-            ))}
-          </div>
-        </section>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onToggleReviewed(selectedTopicId)}
+                  className={`px-3.5 py-2 rounded-lg text-[0.875rem] font-semibold border transition-colors ${
+                    isReviewed
+                      ? 'bg-[#FACC15] border-[#FACC15] text-[#121216]'
+                      : 'bg-[#FFFFFF] dark:bg-[#15151D] border-[#E7E0D4] dark:border-[#282836] text-[#121216] dark:text-[#FAF7F2] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B]'
+                  }`}
+                >
+                  {isReviewed ? 'Reviewed ✓' : 'Mark as Reviewed'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onQuizTopic(selectedTopicId)}
+                  className="px-4 py-2 rounded-lg text-[0.875rem] font-semibold bg-[#EA580C] hover:bg-[#C2410C] text-white dark:bg-[#F97316] dark:hover:bg-[#FB923C] dark:text-[#0B0B0F] transition-colors"
+                >
+                  Quiz This Topic →
+                </button>
+              </div>
+            </div>
 
-        {/* Bottom Navigation & Sync Bar */}
-        <footer className="flex flex-col gap-3 rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 sm:flex-row sm:items-center sm:justify-between dark:border-[#282836] dark:bg-[#15151D]">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={!prevTopic}
-              onClick={() => prevTopic && handleSelect(prevTopic.id)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-3.5 py-2 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>{prevTopic ? prevTopic.shortTitle : 'Start'}</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={!nextTopic}
-              onClick={() => nextTopic && handleSelect(nextTopic.id)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-3.5 py-2 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
-            >
-              <span>{nextTopic ? nextTopic.shortTitle : 'End'}</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => onToggleReviewed(selectedTopicId)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors duration-200 ${
-                isReviewed
-                  ? 'border-[#FACC15] bg-[#FACC15]/25 text-[#A16207] hover:bg-[#FACC15]/35 dark:border-[#FACC15]/60 dark:bg-[#FACC15]/15 dark:text-[#FACC15] dark:hover:bg-[#FACC15]/25'
-                  : 'border-[#E7E0D4] bg-[#FAF7F2] text-[#121216] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]'
-              }`}
-            >
-              <BookOpenCheck className="h-4 w-4" />
-              <span>{isReviewed ? 'Reviewed ✓' : 'Mark as Reviewed'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onQuizTopic(selectedTopicId)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-4 py-2 text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
-            >
-              <PlayCircle className="h-4 w-4" />
-              <span>Quiz This Topic</span>
-            </button>
-          </div>
-        </footer>
-      </article>
+            <div className="flex items-center justify-between gap-3">
+              {prevTopic ? (
+                <button
+                  type="button"
+                  onClick={() => handleSelectTopic(prevTopic.id)}
+                  className="px-4 py-2 rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] text-[0.875rem] font-medium text-[#121216] dark:text-[#FAF7F2] hover:border-[#7C3AED] dark:hover:border-[#8B5CF6] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B] transition-colors"
+                >
+                  ← Previous: {prevTopic.title}
+                </button>
+              ) : (
+                <div />
+              )}
+              {nextTopic ? (
+                <button
+                  type="button"
+                  onClick={() => handleSelectTopic(nextTopic.id)}
+                  className="px-4 py-2 rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] text-[0.875rem] font-medium text-[#121216] dark:text-[#FAF7F2] hover:border-[#7C3AED] dark:hover:border-[#8B5CF6] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B] transition-colors"
+                >
+                  Next: {nextTopic.title} →
+                </button>
+              ) : (
+                <div />
+              )}
+            </div>
+          </footer>
+        </article>
+      </div>
     </div>
   );
-}
+};

@@ -86,6 +86,11 @@ export interface PersistedQuizState {
 
 export type AppTab = 'lecture' | 'practice' | 'exam' | 'progress';
 
+export interface LectureRuleItem {
+  term: string;
+  detail: string;
+}
+
 export interface LectureCodeExample {
   id: string;
   title: string;
@@ -93,6 +98,7 @@ export interface LectureCodeExample {
   code: string;
   output: string;
   caption?: string;
+  annotations?: string[];
 }
 
 export interface LectureCompareTable {
@@ -100,23 +106,33 @@ export interface LectureCompareTable {
   title: string;
   headers: string[];
   rows: string[][];
+  caption?: string;
 }
 
-export interface LectureExamTrap {
+export interface LectureCallout {
   id: string;
+  kind: 'trap' | 'rule';
   title: string;
   body: string;
+}
+
+export interface LectureSection {
+  id: string;
+  title: string;
+  badge?: string;
+  paragraphs: string[];
+  rules?: LectureRuleItem[];
+  examples?: LectureCodeExample[];
+  tables?: LectureCompareTable[];
+  callouts?: LectureCallout[];
 }
 
 export interface TopicLecture {
   topicId: TopicId;
   subtitle: string;
   sourceRefs: string[];
-  summary: string[];
-  keyTakeaways: string[];
-  examples: LectureCodeExample[];
-  tables: LectureCompareTable[];
-  examTraps: LectureExamTrap[];
+  learningOutcomes: string[];
+  sections: LectureSection[];
 }
 
 export type StatusFilter = 'all' | 'missed' | 'unmastered' | 'mastered';
