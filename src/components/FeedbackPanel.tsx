@@ -8,8 +8,8 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react';
-import { getLectureConnection } from '../data/questionLectureMap';
-import type { Question, TopicId } from '../types/quiz';
+import { getLectureConnection, type LectureJumpPayload } from '../data/questionLectureMap';
+import type { Question } from '../types/quiz';
 import { formatCanonicalAnswer } from '../utils/answerMatching';
 import { RichText } from './RichText';
 
@@ -19,7 +19,7 @@ interface FeedbackPanelProps {
   isMastered: boolean;
   currentStreak?: number;
   onToggleMastered: () => void;
-  onOpenLectureSection?: (topicId: TopicId, sectionId: string, focusHint?: string) => void;
+  onOpenLectureSection?: (target: LectureJumpPayload) => void;
 }
 
 export function FeedbackPanel({
@@ -149,9 +149,14 @@ export function FeedbackPanel({
             Section {connection.sectionNumber}: {connection.sectionTitle}
           </p>
 
-          <p className="text-[0.8125rem] font-medium text-[#52505B] dark:text-[#A09EAB]">
-            Covers: <span className="text-[#121216] dark:text-[#FAF7F2]">{connection.focusHint}</span>
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-[#52505B] dark:text-[#A09EAB]">
+            <span className="inline-flex items-center rounded bg-[#FACC15]/30 px-1.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-[#854D0E] dark:bg-[#FACC15]/20 dark:text-[#FACC15]">
+              {connection.partKindLabel}
+            </span>
+            <span className="font-semibold text-[#121216] dark:text-[#FAF7F2]">
+              {connection.partLabel}
+            </span>
+          </div>
 
           {connection.keyExcerpt && (
             <p className="max-w-[65ch] line-clamp-2 text-[0.8125rem] leading-[1.55] text-[#52505B] dark:text-[#A09EAB]">
@@ -164,15 +169,18 @@ export function FeedbackPanel({
           <button
             type="button"
             onClick={() =>
-              onOpenLectureSection(
-                connection.topicId,
-                connection.sectionId,
-                connection.focusHint
-              )
+              onOpenLectureSection({
+                topicId: connection.topicId,
+                sectionId: connection.sectionId,
+                elementId: connection.elementId,
+                partKindLabel: connection.partKindLabel,
+                partLabel: connection.partLabel,
+                focusHint: connection.focusHint,
+              })
             }
             className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-[0.8125rem] font-semibold text-white shadow-xs transition-colors hover:bg-[#6D28D9] dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6]"
           >
-            <span>Open Section {connection.sectionNumber} in Lecture</span>
+            <span>Jump to {connection.partKindLabel}</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         )}

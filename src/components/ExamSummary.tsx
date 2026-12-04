@@ -8,7 +8,7 @@ import {
   SlidersHorizontal,
   XCircle,
 } from 'lucide-react';
-import { getLectureConnection } from '../data/questionLectureMap';
+import { getLectureConnection, type LectureJumpPayload } from '../data/questionLectureMap';
 import { TOPICS, TOPICS_BY_ID } from '../data/topics';
 import type { CompletedExamResult, Question, QuestionType, TopicId } from '../types/quiz';
 import {
@@ -25,7 +25,7 @@ interface ExamSummaryProps {
   onRetryMissedAsExam: (missedQuestions: Question[]) => void;
   onPracticeMissed: () => void;
   onNewExam: () => void;
-  onOpenLectureSection: (topicId: TopicId, sectionId: string, focusHint?: string) => void;
+  onOpenLectureSection: (target: LectureJumpPayload) => void;
 }
 
 export function ExamSummary({
@@ -335,7 +335,7 @@ export function ExamSummary({
                   </div>
 
                   <div className="rounded-lg border border-[#7C3AED]/25 bg-[#7C3AED]/[0.05] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 dark:border-[#8B5CF6]/30 dark:bg-[#8B5CF6]/[0.10]">
-                    <div className="min-w-0 space-y-0.5">
+                    <div className="min-w-0 space-y-1">
                       <p className="text-[0.8125rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
                         {connection.topicTitle}{' '}
                         <span className="text-[#7C3AED] dark:text-[#A78BFA]" aria-hidden="true">
@@ -343,22 +343,31 @@ export function ExamSummary({
                         </span>{' '}
                         Section {connection.sectionNumber}: {connection.sectionTitle}
                       </p>
-                      <p className="text-xs text-[#52505B] dark:text-[#A09EAB]">
-                        Covers: <span className="font-medium text-[#121216] dark:text-[#FAF7F2]">{connection.focusHint}</span> · Source: {q.reference}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#52505B] dark:text-[#A09EAB]">
+                        <span className="inline-flex items-center rounded bg-[#FACC15]/30 px-1.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-[#854D0E] dark:bg-[#FACC15]/20 dark:text-[#FACC15]">
+                          {connection.partKindLabel}
+                        </span>
+                        <span className="font-medium text-[#121216] dark:text-[#FAF7F2]">
+                          {connection.partLabel}
+                        </span>
+                        <span>· Source: {q.reference}</span>
+                      </div>
                     </div>
                     <button
                       type="button"
                       onClick={() =>
-                        onOpenLectureSection(
-                          connection.topicId,
-                          connection.sectionId,
-                          connection.focusHint
-                        )
+                        onOpenLectureSection({
+                          topicId: connection.topicId,
+                          sectionId: connection.sectionId,
+                          elementId: connection.elementId,
+                          partKindLabel: connection.partKindLabel,
+                          partLabel: connection.partLabel,
+                          focusHint: connection.focusHint,
+                        })
                       }
                       className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#7C3AED] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#6D28D9] dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
                     >
-                      <span>Go to Lecture Section</span>
+                      <span>Jump to {connection.partKindLabel}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>

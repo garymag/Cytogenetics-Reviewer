@@ -7,6 +7,7 @@ import { LectureView } from './components/LectureView';
 import { PracticeView } from './components/PracticeView';
 import { ProgressDashboard } from './components/ProgressDashboard';
 import { ALL_QUESTIONS, filterQuestions, shuffleArray } from './data/questions';
+import type { LectureJumpPayload } from './data/questionLectureMap';
 import { TOPICS } from './data/topics';
 import { useQuizStore } from './hooks/useQuizStore';
 import { useTheme } from './hooks/useTheme';
@@ -36,13 +37,12 @@ export function App() {
 
   const [activeTab, setActiveTab] = useState<AppTab>('lecture');
   const [selectedLectureTopic, setSelectedLectureTopic] = useState<TopicId>('transcription');
-  const [lectureJumpTarget, setLectureJumpTarget] = useState<{
-    topicId: TopicId;
-    sectionId: string;
-    focusHint?: string;
-    fromTab: 'practice' | 'exam';
-    nonce: number;
-  } | null>(null);
+  const [lectureJumpTarget, setLectureJumpTarget] = useState<
+    (LectureJumpPayload & {
+      fromTab: 'practice' | 'exam';
+      nonce: number;
+    }) | null
+  >(null);
   const [practiceFilter, setPracticeFilter] = useState<PracticeFilter>({
     topics: [],
     types: [],
@@ -214,12 +214,10 @@ export function App() {
   }, []);
 
   const handleOpenLectureSection = useCallback(
-    (topicId: TopicId, sectionId: string, focusHint: string | undefined, fromTab: 'practice' | 'exam') => {
-      setSelectedLectureTopic(topicId);
+    (target: LectureJumpPayload, fromTab: 'practice' | 'exam') => {
+      setSelectedLectureTopic(target.topicId);
       setLectureJumpTarget({
-        topicId,
-        sectionId,
-        focusHint,
+        ...target,
         fromTab,
         nonce: Date.now(),
       });
@@ -278,7 +276,7 @@ export function App() {
           />
         )}
 
-        {activeTab === 'practice' && (
+        <div className={activeTab === 'practice' ? 'block' : 'hidden'}>
           <PracticeView
             filter={practiceFilter}
             onChangeFilter={setPracticeFilter}
@@ -288,12 +286,10 @@ export function App() {
             currentStreak={state.currentStreak}
             onRecordAnswer={recordAnswer}
             onToggleMastered={toggleMastered}
-            onOpenLectureSection={(topicId, sectionId, focusHint) =>
-              handleOpenLectureSection(topicId, sectionId, focusHint, 'practice')
-            }
+            onOpenLectureSection={(target) => handleOpenLectureSection(target, 'practice')}
             isKeyboardActive={activeTab === 'practice'}
           />
-        )}
+        </div>
 
         {activeTab === 'exam' && (
           <>
@@ -311,9 +307,7 @@ export function App() {
                 onRetryMissedAsExam={handleRetryMissedAsExam}
                 onPracticeMissed={handleDrillWeakItems}
                 onNewExam={() => setCompletedExam(null)}
-                onOpenLectureSection={(topicId, sectionId, focusHint) =>
-                  handleOpenLectureSection(topicId, sectionId, focusHint, 'exam')
-                }
+                onOpenLectureSection={(target) => handleOpenLectureSection(target, 'exam')}
               />
             ) : (
               <ExamSetup

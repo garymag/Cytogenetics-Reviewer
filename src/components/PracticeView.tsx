@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Keyboard, RotateCcw, Sparkles } from 'lucide-react';
+import { type LectureJumpPayload } from '../data/questionLectureMap';
 import { ALL_QUESTIONS, filterQuestions, shuffleArray } from '../data/questions';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import type {
@@ -23,7 +24,7 @@ interface PracticeViewProps {
   currentStreak: number;
   onRecordAnswer: (questionId: string, isCorrect: boolean) => void;
   onToggleMastered: (questionId: string) => void;
-  onOpenLectureSection: (topicId: TopicId, sectionId: string, focusHint?: string) => void;
+  onOpenLectureSection: (target: LectureJumpPayload) => void;
   isKeyboardActive: boolean;
 }
 
@@ -228,7 +229,7 @@ export function PracticeView({
             showValidation={isSubmitted}
             disabled={isSubmitted}
             progress={progress[currentQuestion.id]}
-            autoFocusInput={!isSubmitted}
+            autoFocusInput={isKeyboardActive && !isSubmitted}
           />
 
           {/* Immediate Feedback Panel */}

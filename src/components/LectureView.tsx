@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LectureCallout,
   LectureCodeExample,
@@ -7,6 +7,7 @@ import {
   TopicId,
   TopicLecture
 } from '../types/quiz';
+import type { LectureJumpPayload } from '../data/questionLectureMap';
 import { TOPICS, TOPICS_BY_ID } from '../data/topics';
 import { LECTURES_BY_TOPIC_ID } from '../data/lectures';
 import { RichText } from './RichText';
@@ -30,13 +31,10 @@ function readInitialTextSize(): LectureTextSize {
   return 'normal';
 }
 
-export interface LectureJumpTarget {
-  topicId: TopicId;
-  sectionId: string;
-  focusHint?: string;
+export type LectureJumpTarget = LectureJumpPayload & {
   fromTab: 'practice' | 'exam';
   nonce: number;
-}
+};
 
 interface LectureViewProps {
   selectedTopicId: TopicId;
@@ -169,14 +167,15 @@ const CodeExampleCard: React.FC<{
   example: LectureCodeExample;
   bodyTextClass: string;
   searchQuery: string;
-}> = ({ example, bodyTextClass, searchQuery }) => {
-  const [revealed, setRevealed] = useState(false);
+  isSpotlighted?: boolean;
+}> = ({ example, bodyTextClass, searchQuery, isSpotlighted = false }) => {
+  const [revealed, setRevealed] = useState(isSpotlighted);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setRevealed(false);
+    setRevealed(isSpotlighted);
     setCopied(false);
-  }, [example.id]);
+  }, [example.id, isSpotlighted]);
 
   const handleCopy = async () => {
     try {
@@ -189,9 +188,21 @@ const CodeExampleCard: React.FC<{
   };
 
   return (
-    <div className="rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FFFFFF] dark:bg-[#15151D] overflow-hidden shadow-xs">
+    <div
+      id={example.id}
+      className={`rounded-xl border overflow-hidden shadow-xs transition-all ${
+        isSpotlighted
+          ? 'border-[#FACC15] ring-2 ring-[#FACC15] bg-[#FEFCE8]/60 dark:bg-[#1D1A10]'
+          : 'border-[#E7E0D4] dark:border-[#282836] bg-[#FFFFFF] dark:bg-[#15151D]'
+      }`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#12121A]">
         <div className="flex flex-wrap items-center gap-2">
+          {isSpotlighted && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[#FACC15] text-[#121216]">
+              ★ Exact Part Referenced
+            </span>
+          )}
           <span className="inline-flex items-center px-2 py-0.5 rounded text-[0.75rem] font-mono font-medium bg-[#7C3AED]/10 dark:bg-[#8B5CF6]/15 text-[#6D28D9] dark:text-[#C4B5FD]">
             {example.languageLabel}
           </span>
@@ -266,74 +277,115 @@ const CodeExampleCard: React.FC<{
 const ComparisonTableCard: React.FC<{
   table: LectureCompareTable;
   searchQuery: string;
-}> = ({ table, searchQuery }) => (
-  <div className="rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FFFFFF] dark:bg-[#15151D] overflow-hidden">
-    <div className="px-4 py-3 border-b border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#12121A]">
-      <h4 className="text-[0.9375rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
-        <RichText text={table.title} mode="highlighter" searchQuery={searchQuery} />
-      </h4>
-      {table.caption && (
-        <p className="mt-1 text-[0.8125rem] text-[#2D2C36] dark:text-[#DBD8E3]">
-          <RichText text={table.caption} mode="highlighter" searchQuery={searchQuery} />
-        </p>
-      )}
-    </div>
-    <div className="overflow-x-auto">
-      <table className="w-full text-left border-collapse text-[0.9375rem]">
-        <thead>
-          <tr className="bg-[#7C3AED]/[0.08] dark:bg-[#8B5CF6]/[0.15] border-b border-[#E7E0D4] dark:border-[#282836]">
-            {table.headers.map((header, idx) => (
-              <th
-                key={idx}
-                className="px-4 py-3 font-semibold text-[#5B21B6] dark:text-[#DDD6FE] whitespace-nowrap"
-              >
-                {header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-[#E7E0D4] dark:divide-[#282836]">
-          {table.rows.map((row, rowIdx) => (
-            <tr
-              key={rowIdx}
-              className="hover:bg-[#FAF7F2]/80 dark:hover:bg-[#1E1E2B]/60 transition-colors"
-            >
-              {row.map((cell, cellIdx) => (
-                <td
-                  key={cellIdx}
-                  className={`px-4 py-3.5 align-top leading-[1.68] ${
-                    cellIdx === 0
-                      ? 'font-semibold text-[#121216] dark:text-[#FAF7F2] min-w-[9.5rem]'
-                      : 'text-[#2D2C36] dark:text-[#DBD8E3]'
-                  }`}
+  spotlightElementId?: string;
+}> = ({ table, searchQuery, spotlightElementId }) => {
+  const isTableSpotlighted = spotlightElementId === table.id;
+
+  return (
+    <div
+      id={table.id}
+      className={`rounded-xl border overflow-hidden transition-all ${
+        isTableSpotlighted
+          ? 'border-[#FACC15] ring-2 ring-[#FACC15] bg-[#FEFCE8]/40 dark:bg-[#1D1A10]'
+          : 'border-[#E7E0D4] dark:border-[#282836] bg-[#FFFFFF] dark:bg-[#15151D]'
+      }`}
+    >
+      <div className="px-4 py-3 border-b border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#12121A]">
+        <div className="flex flex-wrap items-center gap-2">
+          {isTableSpotlighted && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[#FACC15] text-[#121216]">
+              ★ Exact Part Referenced
+            </span>
+          )}
+          <h4 className="text-[0.9375rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
+            <RichText text={table.title} mode="highlighter" searchQuery={searchQuery} />
+          </h4>
+        </div>
+        {table.caption && (
+          <p className="mt-1 text-[0.8125rem] text-[#2D2C36] dark:text-[#DBD8E3]">
+            <RichText text={table.caption} mode="highlighter" searchQuery={searchQuery} />
+          </p>
+        )}
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse text-[0.9375rem]">
+          <thead>
+            <tr className="bg-[#7C3AED]/[0.08] dark:bg-[#8B5CF6]/[0.15] border-b border-[#E7E0D4] dark:border-[#282836]">
+              {table.headers.map((header, idx) => (
+                <th
+                  key={idx}
+                  className="px-4 py-3 font-semibold text-[#5B21B6] dark:text-[#DDD6FE] whitespace-nowrap"
                 >
-                  <RichText text={cell} mode="highlighter" searchQuery={searchQuery} />
-                </td>
+                  {header}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-[#E7E0D4] dark:divide-[#282836]">
+            {table.rows.map((row, rowIdx) => {
+              const rowId = `${table.id}--row-${rowIdx}`;
+              const isRowSpotlighted = spotlightElementId === rowId;
+
+              return (
+                <tr
+                  key={rowIdx}
+                  id={rowId}
+                  className={`transition-colors ${
+                    isRowSpotlighted
+                      ? 'bg-[#FEF9C3]/85 dark:bg-[#713F12]/45 ring-2 ring-inset ring-[#FACC15]'
+                      : 'hover:bg-[#FAF7F2]/80 dark:hover:bg-[#1E1E2B]/60'
+                  }`}
+                >
+                  {row.map((cell, cellIdx) => (
+                    <td
+                      key={cellIdx}
+                      className={`px-4 py-3.5 align-top leading-[1.68] ${
+                        cellIdx === 0
+                          ? 'font-semibold text-[#121216] dark:text-[#FAF7F2] min-w-[9.5rem]'
+                          : 'text-[#2D2C36] dark:text-[#DBD8E3]'
+                      }`}
+                    >
+                      {cellIdx === 0 && isRowSpotlighted && (
+                        <span className="mr-2 inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[#FACC15] text-[#121216]">
+                          ★ Exact Row
+                        </span>
+                      )}
+                      <RichText text={cell} mode="highlighter" searchQuery={searchQuery} />
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const CalloutCard: React.FC<{
   callout: LectureCallout;
   bodyTextClass: string;
   searchQuery: string;
-}> = ({ callout, bodyTextClass, searchQuery }) => {
+  isSpotlighted?: boolean;
+}> = ({ callout, bodyTextClass, searchQuery, isSpotlighted = false }) => {
   const isTrap = callout.kind === 'trap';
 
   return (
     <div
-      className={
+      id={callout.id}
+      className={`${
         isTrap
           ? 'rounded-r-xl border border-[#EC4899]/25 dark:border-[#F472B6]/30 border-l-4 border-l-[#EC4899] dark:border-l-[#F472B6] bg-[#FDF2F8] dark:bg-[#831843]/20 p-5'
           : 'rounded-r-xl border border-[#FACC15]/40 dark:border-[#FACC15]/30 border-l-4 border-l-[#FACC15] dark:border-l-[#FACC15] bg-[#FEFCE8] dark:bg-[#713F12]/25 p-5'
-      }
+      } ${isSpotlighted ? 'ring-2 ring-[#FACC15] shadow-sm' : ''}`}
     >
-      <div className="flex items-center gap-2 mb-1.5">
+      <div className="flex flex-wrap items-center gap-2 mb-1.5">
+        {isSpotlighted && (
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[#FACC15] text-[#121216]">
+            ★ Exact Part Referenced
+          </span>
+        )}
         <span
           className={`inline-flex items-center px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider ${
             isTrap
@@ -388,6 +440,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
   const [textSize, setTextSize] = useState<LectureTextSize>(readInitialTextSize);
   const [objectivesOpen, setObjectivesOpen] = useState(true);
   const [activeSectionId, setActiveSectionId] = useState<string>('');
+  const programmaticScrollLockUntilRef = useRef<number>(0);
 
   const handleTextSizeChange = (next: LectureTextSize) => {
     setTextSize(next);
@@ -450,6 +503,9 @@ export const LectureView: React.FC<LectureViewProps> = ({
 
     const observer = new IntersectionObserver(
       (entries) => {
+        if (Date.now() < programmaticScrollLockUntilRef.current) {
+          return;
+        }
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
@@ -470,20 +526,48 @@ export const LectureView: React.FC<LectureViewProps> = ({
     return () => observer.disconnect();
   }, [currentLecture]);
 
+  const scrollToLectureElement = (elementId: string, fallbackSectionId: string) => {
+    const el =
+      document.getElementById(elementId) ?? document.getElementById(fallbackSectionId);
+    if (!el) return;
+    const headerH = document.querySelector('header')?.getBoundingClientRect().height ?? 88;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerH - 28);
+    window.scrollTo({ top, behavior: 'smooth' });
+  };
+
   useEffect(() => {
     if (!jumpTarget || jumpTarget.topicId !== selectedTopicId) {
       return;
     }
 
+    setSearchQuery('');
     setActiveSectionId(jumpTarget.sectionId);
-    const timer = window.setTimeout(() => {
-      const targetEl = document.getElementById(jumpTarget.sectionId);
-      if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 100);
+    programmaticScrollLockUntilRef.current = Date.now() + 950;
 
-    return () => window.clearTimeout(timer);
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        scrollToLectureElement(jumpTarget.elementId, jumpTarget.sectionId);
+      });
+    });
+
+    const settleTimer = window.setTimeout(() => {
+      const el =
+        document.getElementById(jumpTarget.elementId) ??
+        document.getElementById(jumpTarget.sectionId);
+      if (!el) return;
+      const headerH = document.querySelector('header')?.getBoundingClientRect().height ?? 88;
+      const rectTop = el.getBoundingClientRect().top;
+      if (rectTop < headerH + 8 || rectTop > window.innerHeight * 0.65) {
+        scrollToLectureElement(jumpTarget.elementId, jumpTarget.sectionId);
+      }
+    }, 180);
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      window.clearTimeout(settleTimer);
+    };
   }, [jumpTarget, selectedTopicId]);
 
   const handleSelectTopic = (topicId: TopicId) => {
@@ -494,11 +578,9 @@ export const LectureView: React.FC<LectureViewProps> = ({
   };
 
   const handleJumpToSection = (sectionId: string) => {
+    programmaticScrollLockUntilRef.current = Date.now() + 900;
     setActiveSectionId(sectionId);
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    scrollToLectureElement(sectionId, sectionId);
   };
 
   return (
@@ -866,11 +948,13 @@ export const LectureView: React.FC<LectureViewProps> = ({
           <div className="space-y-10">
             {currentLecture.sections.map((section, secIdx) => {
               const isMatch = matchingSectionIds.has(section.id);
-              const isSpotlighted = Boolean(
+              const isSpotlightedSection = Boolean(
                 jumpTarget &&
                   jumpTarget.topicId === selectedTopicId &&
                   jumpTarget.sectionId === section.id
               );
+              const spotlightElId =
+                isSpotlightedSection && jumpTarget ? jumpTarget.elementId : undefined;
               const cleanTitle = stripSectionNumber(section.title);
 
               return (
@@ -880,26 +964,37 @@ export const LectureView: React.FC<LectureViewProps> = ({
                   className={`scroll-mt-24 space-y-6 ${
                     secIdx > 0 ? 'pt-9 border-t border-[#E7E0D4] dark:border-[#282836]' : ''
                   } ${
-                    isSpotlighted
-                      ? 'rounded-xl ring-2 ring-[#7C3AED] dark:ring-[#8B5CF6] p-4 sm:p-5 -mx-4 sm:-mx-5 bg-[#7C3AED]/[0.03] dark:bg-[#8B5CF6]/[0.06]'
+                    isSpotlightedSection
+                      ? 'rounded-xl ring-2 ring-[#7C3AED]/70 dark:ring-[#8B5CF6]/70 p-4 sm:p-5 -mx-4 sm:-mx-5 bg-[#7C3AED]/[0.025] dark:bg-[#8B5CF6]/[0.05]'
                       : isMatch
                       ? 'rounded-xl ring-2 ring-[#10B981]/45 dark:ring-[#34D399]/45 p-4 -mx-4 bg-[#10B981]/[0.03] dark:bg-[#10B981]/[0.05]'
                       : ''
                   }`}
                 >
-                  {isSpotlighted && jumpTarget && (
-                    <div className="rounded-xl border border-[#7C3AED]/30 bg-[#7C3AED]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 dark:border-[#8B5CF6]/35 dark:bg-[#8B5CF6]/15">
-                      <div className="min-w-0 space-y-0.5">
+                  {isSpotlightedSection && jumpTarget && (
+                    <div className="rounded-xl border border-[#7C3AED]/35 bg-[#7C3AED]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 dark:border-[#8B5CF6]/40 dark:bg-[#8B5CF6]/15">
+                      <div className="min-w-0 space-y-1">
                         <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-[#6D28D9] dark:text-[#DDD6FE]">
                           Jumped from {jumpTarget.fromTab === 'exam' ? 'Exam Review' : 'Practice Mode'}
                         </p>
-                        {jumpTarget.focusHint && (
-                          <p className="text-[0.875rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
-                            Focusing on: {jumpTarget.focusHint}
-                          </p>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2 text-[0.875rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
+                          <span className="inline-flex items-center rounded bg-[#FACC15] px-1.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-[#121216]">
+                            {jumpTarget.partKindLabel}
+                          </span>
+                          <span>Exact Part: {jumpTarget.partLabel}</span>
+                        </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            programmaticScrollLockUntilRef.current = Date.now() + 900;
+                            scrollToLectureElement(jumpTarget.elementId, jumpTarget.sectionId);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg text-[0.75rem] font-semibold border border-[#7C3AED]/30 bg-[#FFFFFF] text-[#6D28D9] hover:bg-[#FAF7F2] dark:border-[#8B5CF6]/35 dark:bg-[#15151D] dark:text-[#DDD6FE] dark:hover:bg-[#1E1E2B] transition-colors"
+                        >
+                          Re-center on Part
+                        </button>
                         {onReturnToOrigin && (
                           <button
                             type="button"
@@ -944,18 +1039,35 @@ export const LectureView: React.FC<LectureViewProps> = ({
 
                   {/* Narrative Explanations (max-w-65ch) */}
                   <div className="space-y-4">
-                    {section.paragraphs.map((para, pIdx) => (
-                      <p
-                        key={pIdx}
-                        className={`max-w-[65ch] ${bodyTextClass} text-[#1F1F26] dark:text-[#EFECE6]`}
-                      >
-                        <RichText
-                          text={para}
-                          mode="highlighter"
-                          searchQuery={normalizedQuery}
-                        />
-                      </p>
-                    ))}
+                    {section.paragraphs.map((para, pIdx) => {
+                      const paraId = `${section.id}--para-${pIdx}`;
+                      const isParaSpotlighted = spotlightElId === paraId;
+
+                      return (
+                        <div
+                          key={pIdx}
+                          id={paraId}
+                          className={`max-w-[65ch] transition-all ${
+                            isParaSpotlighted
+                              ? 'rounded-xl ring-2 ring-[#FACC15] bg-[#FEF9C3]/75 dark:bg-[#713F12]/35 p-4 shadow-sm space-y-1.5'
+                              : ''
+                          }`}
+                        >
+                          {isParaSpotlighted && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[#FACC15] text-[#121216]">
+                              ★ Exact Part Referenced
+                            </span>
+                          )}
+                          <p className={`${bodyTextClass} text-[#1F1F26] dark:text-[#EFECE6]`}>
+                            <RichText
+                              text={para}
+                              mode="highlighter"
+                              searchQuery={normalizedQuery}
+                            />
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
 
                   {/* Organized Scannable Concept & Rule Cards */}
@@ -965,29 +1077,46 @@ export const LectureView: React.FC<LectureViewProps> = ({
                         Key Concepts & Rules
                       </p>
                       <div className="grid grid-cols-1 gap-3">
-                        {section.rules.map((rule, rIdx) => (
-                          <div
-                            key={rIdx}
-                            className="rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2]/75 dark:bg-[#101017] p-4 sm:p-5 border-l-[3px] border-l-[#7C3AED] dark:border-l-[#8B5CF6] space-y-1.5"
-                          >
-                            <h3 className="text-[0.9375rem] font-semibold leading-[1.4] text-[#121216] dark:text-[#FAF7F2]">
-                              <RichText
-                                text={rule.term}
-                                mode="highlighter"
-                                searchQuery={normalizedQuery}
-                              />
-                            </h3>
-                            <p
-                              className={`max-w-[65ch] ${bodyTextClass} text-[#2D2C36] dark:text-[#DBD8E3]`}
+                        {section.rules.map((rule, rIdx) => {
+                          const ruleId = `${section.id}--rule-${rIdx}`;
+                          const isRuleSpotlighted = spotlightElId === ruleId;
+
+                          return (
+                            <div
+                              key={rIdx}
+                              id={ruleId}
+                              className={`rounded-xl border p-4 sm:p-5 space-y-1.5 transition-all ${
+                                isRuleSpotlighted
+                                  ? 'border-[#FACC15] ring-2 ring-[#FACC15] bg-[#FEF9C3]/75 dark:bg-[#713F12]/35 border-l-4 border-l-[#FACC15] shadow-sm'
+                                  : 'border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2]/75 dark:bg-[#101017] border-l-[3px] border-l-[#7C3AED] dark:border-l-[#8B5CF6]'
+                              }`}
                             >
-                              <RichText
-                                text={rule.detail}
-                                mode="highlighter"
-                                searchQuery={normalizedQuery}
-                              />
-                            </p>
-                          </div>
-                        ))}
+                              <div className="flex flex-wrap items-center gap-2">
+                                {isRuleSpotlighted && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[#FACC15] text-[#121216]">
+                                    ★ Exact Part Referenced
+                                  </span>
+                                )}
+                                <h3 className="text-[0.9375rem] font-semibold leading-[1.4] text-[#121216] dark:text-[#FAF7F2]">
+                                  <RichText
+                                    text={rule.term}
+                                    mode="highlighter"
+                                    searchQuery={normalizedQuery}
+                                  />
+                                </h3>
+                              </div>
+                              <p
+                                className={`max-w-[65ch] ${bodyTextClass} text-[#2D2C36] dark:text-[#DBD8E3]`}
+                              >
+                                <RichText
+                                  text={rule.detail}
+                                  mode="highlighter"
+                                  searchQuery={normalizedQuery}
+                                />
+                              </p>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -1005,6 +1134,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
                             example={ex}
                             bodyTextClass={bodyTextClass}
                             searchQuery={normalizedQuery}
+                            isSpotlighted={spotlightElId === ex.id}
                           />
                         ))}
                       </div>
@@ -1023,6 +1153,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
                             key={table.id}
                             table={table}
                             searchQuery={normalizedQuery}
+                            spotlightElementId={spotlightElId}
                           />
                         ))}
                       </div>
@@ -1038,6 +1169,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
                           callout={callout}
                           bodyTextClass={bodyTextClass}
                           searchQuery={normalizedQuery}
+                          isSpotlighted={spotlightElId === callout.id}
                         />
                       ))}
                     </div>
