@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import {
-  Award,
   BookOpen,
   CheckCircle2,
   Clock,
@@ -16,6 +15,8 @@ import {
   formatQuestionTypeLabel,
   formatUserAnswer,
 } from '../utils/answerMatching';
+import { MasteryRing } from './MomentumIndicators';
+import { RichText } from './RichText';
 
 interface ExamSummaryProps {
   result: CompletedExamResult;
@@ -75,33 +76,36 @@ export function ExamSummary({
   }, [questions, perQuestionResults, reviewFilter]);
 
   return (
-    <div className="space-y-6 animate-fade-slide">
+    <div className="animate-fade-slide space-y-6">
       {/* Score Hero Card */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs sm:p-8 dark:border-[#334155] dark:bg-[#1E293B]">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-          <div className="flex items-start gap-4">
-            <div
-              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${
-                passed ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
-              }`}
-            >
-              <Award className="h-7 w-7" />
-            </div>
+          <div className="flex items-center gap-4">
+            <MasteryRing
+              percentage={entry.percentage}
+              size={76}
+              strokeWidth={7}
+              showLabel
+              variant={passed ? 'emerald' : 'momentum'}
+              ariaLabel="Exam score"
+            />
             <div>
               <span
-                className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                  passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-[0.04em] ${
+                  passed
+                    ? 'border-[#10B981]/50 bg-emerald-500/10 text-emerald-800 dark:border-[#10B981]/50 dark:bg-emerald-500/15 dark:text-emerald-300'
+                    : 'border-[#F59E0B]/50 bg-amber-500/10 text-amber-900 dark:border-[#FBBF24]/50 dark:bg-amber-400/15 dark:text-[#FBBF24]'
                 }`}
               >
                 {passed ? 'Exam Ready (≥ 75%)' : 'Review Recommended (< 75%)'}
               </span>
-              <h2 className="mt-1.5 text-3xl font-extrabold tracking-tight text-slate-900">
+              <h2 className="mt-1.5 text-3xl font-extrabold tracking-[-0.02em] tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                 {entry.percentage}%{' '}
-                <span className="text-lg font-semibold text-slate-500">
+                <span className="text-lg font-semibold tabular-nums text-[#475569] dark:text-[#94A3B8]">
                   ({entry.correctCount} / {entry.totalQuestions} correct)
                 </span>
               </h2>
-              <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-slate-500">
+              <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold tracking-[0.04em] tabular-nums text-[#475569] dark:text-[#94A3B8]">
                 <Clock className="h-3.5 w-3.5" />
                 <span>
                   Time used: {formatDuration(entry.timeUsedSeconds)} •{' '}
@@ -125,7 +129,7 @@ export function ExamSummary({
                 <button
                   type="button"
                   onClick={onPracticeMissed}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]"
                 >
                   <BookOpen className="h-4 w-4" />
                   <span>Study Missed in Practice</span>
@@ -136,7 +140,7 @@ export function ExamSummary({
             <button
               type="button"
               onClick={onNewExam}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
             >
               <SlidersHorizontal className="h-4 w-4" />
               <span>New Mock Exam</span>
@@ -145,10 +149,10 @@ export function ExamSummary({
         </div>
 
         {/* Breakdowns */}
-        <div className="mt-7 grid grid-cols-1 gap-6 border-t border-slate-100 pt-6 md:grid-cols-2">
+        <div className="mt-7 grid grid-cols-1 gap-6 border-t border-slate-100 pt-6 md:grid-cols-2 dark:border-[#334155]/70">
           {/* By Topic */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
               Breakdown by Topic
             </h3>
             <div className="mt-3 space-y-2.5">
@@ -156,18 +160,20 @@ export function ExamSummary({
                 const pct = Math.round((correct / total) * 100);
                 return (
                   <div key={topic.id}>
-                    <div className="flex justify-between text-xs font-semibold text-slate-700">
+                    <div className="flex justify-between text-xs font-semibold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                       <span>{topic.shortTitle}</span>
-                      <span>
+                      <span className="text-[#475569] dark:text-[#94A3B8]">
                         {correct}/{total} ({pct}%)
                       </span>
                     </div>
-                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div className="relative mt-1 h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/70">
                       <div
-                        className={`h-full rounded-full ${
-                          pct >= 75 ? 'bg-emerald-500' : 'bg-amber-500'
+                        className={`h-full w-full rounded-full transition-[clip-path] duration-500 ease-out ${
+                          pct >= 75
+                            ? 'bg-gradient-to-r from-[#10B981] to-emerald-400'
+                            : 'bg-gradient-to-r from-[#4F46E5] via-[#6366F1] to-[#F59E0B] dark:from-[#6366F1] dark:to-[#FBBF24]'
                         }`}
-                        style={{ width: `${pct}%` }}
+                        style={{ clipPath: `inset(0 ${100 - pct}% 0 0 round 9999px)` }}
                       />
                     </div>
                   </div>
@@ -178,7 +184,7 @@ export function ExamSummary({
 
           {/* By Format */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
               Breakdown by Question Type
             </h3>
             <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:grid-cols-1">
@@ -187,14 +193,16 @@ export function ExamSummary({
                 return (
                   <div
                     key={type}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5"
+                    className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 dark:border-[#334155] dark:bg-[#0F172A]/50"
                   >
-                    <span className="text-sm font-semibold text-slate-800">
+                    <span className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                       {formatQuestionTypeLabel(type)}
                     </span>
-                    <span className="text-sm font-bold text-slate-900">
+                    <span className="text-sm font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                       {correct}/{total}{' '}
-                      <span className="text-xs font-medium text-slate-500">({pct}%)</span>
+                      <span className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+                        ({pct}%)
+                      </span>
                     </span>
                   </div>
                 );
@@ -205,11 +213,13 @@ export function ExamSummary({
       </section>
 
       {/* Item-by-Item Review */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <h3 className="text-base font-bold text-slate-900">Item-by-Item Review</h3>
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6 dark:border-[#334155] dark:bg-[#1E293B]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-[#334155]/70">
+          <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+            Item-by-Item Review
+          </h3>
 
-          <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 p-1">
+          <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-[#0F172A]/75">
             {(
               [
                 { id: 'all', label: `All (${questions.length})` },
@@ -224,10 +234,10 @@ export function ExamSummary({
                 key={tab.id}
                 type="button"
                 onClick={() => setReviewFilter(tab.id)}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                className={`rounded-lg px-3 py-1 text-xs font-semibold tracking-[0.04em] tabular-nums transition ${
                   reviewFilter === tab.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#4F46E5] shadow-xs dark:bg-[#1E293B] dark:text-indigo-300'
+                    : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]'
                 }`}
               >
                 {tab.label}
@@ -246,53 +256,75 @@ export function ExamSummary({
               <article
                 key={q.id}
                 className={`rounded-xl border p-4 ${
-                  ok ? 'border-slate-200 bg-white' : 'border-rose-200 bg-rose-50/40'
+                  ok
+                    ? 'border-[#E2E8F0] bg-white dark:border-[#334155] dark:bg-[#0F172A]/40'
+                    : 'border-[#F43F5E]/60 bg-rose-500/5 dark:border-[#F43F5E]/50 dark:bg-rose-500/10'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-slate-500">#{itemNum}</span>
+                    <span className="text-xs font-semibold tracking-[0.04em] tabular-nums text-[#475569] dark:text-[#94A3B8]">
+                      #{itemNum}
+                    </span>
                     <span
-                      className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${topic.badgeClass}`}
+                      className={`rounded-md border px-2 py-0.5 text-xs font-semibold tracking-[0.04em] ${topic.badgeClass}`}
                     >
                       {topic.shortTitle}
                     </span>
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold tracking-[0.04em] text-[#475569] dark:bg-[#1E293B] dark:text-[#94A3B8]">
                       {formatQuestionTypeLabel(q.type)}
                     </span>
                   </div>
 
                   {ok ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
-                      <CheckCircle2 className="h-4 w-4" /> Correct
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold tracking-[0.04em] text-emerald-700 dark:text-[#10B981]">
+                      <CheckCircle2 className="h-4 w-4 text-[#10B981]" /> Correct
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-700">
-                      <XCircle className="h-4 w-4" /> Missed
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold tracking-[0.04em] text-rose-700 dark:text-rose-300">
+                      <XCircle className="h-4 w-4 text-[#F43F5E]" /> Missed
                     </span>
                   )}
                 </div>
 
-                <p className="mt-2.5 text-sm font-semibold text-slate-900">{q.prompt}</p>
+                <p className="mt-2.5 text-[1rem] font-semibold leading-[1.55] tracking-[-0.01em] text-[#0F172A] dark:text-[#F8FAFC]">
+                  <RichText text={q.prompt} />
+                </p>
 
                 <div className="mt-2.5 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                    <span className="font-bold text-slate-500">Your Answer: </span>
-                    <span className={ok ? 'font-semibold text-emerald-800' : 'font-semibold text-rose-700'}>
+                  <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 dark:border-[#334155] dark:bg-[#1E293B]">
+                    <span className="font-semibold tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
+                      Your Answer:{' '}
+                    </span>
+                    <span
+                      className={`${q.type === 'identification' ? 'font-mono ' : ''}${
+                        ok
+                          ? 'font-semibold text-emerald-800 dark:text-emerald-300'
+                          : 'font-semibold text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
                       {formatUserAnswer(q, answers[q.id])}
                     </span>
                   </div>
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2">
-                    <span className="font-bold text-emerald-800">Correct Answer: </span>
-                    <span className="font-semibold text-emerald-950">
+                  <div className="rounded-lg border border-[#10B981]/40 bg-emerald-500/10 px-3 py-2 dark:border-[#10B981]/40 dark:bg-emerald-500/15">
+                    <span className="font-semibold tracking-[0.04em] text-emerald-800 dark:text-emerald-300">
+                      Correct Answer:{' '}
+                    </span>
+                    <span
+                      className={`${
+                        q.type === 'identification' ? 'font-mono ' : ''
+                      }font-semibold text-emerald-950 dark:text-emerald-100`}
+                    >
                       {formatCanonicalAnswer(q)}
                     </span>
                   </div>
                 </div>
 
-                <p className="mt-2.5 text-xs leading-relaxed text-slate-700">
-                  {q.explanation}{' '}
-                  <span className="font-medium text-slate-400">({q.reference})</span>
+                <p className="mt-2.5 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] text-[#475569] dark:text-[#94A3B8]">
+                  <RichText text={q.explanation} />{' '}
+                  <span className="text-xs font-semibold tracking-[0.04em] opacity-80">
+                    ({q.reference})
+                  </span>
                 </p>
               </article>
             );

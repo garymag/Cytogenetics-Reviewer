@@ -11,6 +11,7 @@ import type {
 import { checkAnswer, isAnswerProvided } from '../utils/answerMatching';
 import { FeedbackPanel } from './FeedbackPanel';
 import { FilterBar } from './FilterBar';
+import { MomentumProgressBar } from './MomentumIndicators';
 import { QuestionCard } from './QuestionCard';
 
 interface PracticeViewProps {
@@ -171,14 +172,14 @@ export function PracticeView({
       />
 
       {deck.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs sm:p-12">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-xs sm:p-12 dark:border-[#334155] dark:bg-[#1E293B]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-300">
             <Sparkles className="h-6 w-6" />
           </div>
-          <h3 className="mt-4 text-lg font-bold text-slate-900">
+          <h3 className="mt-4 text-[1.25rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#0F172A] sm:text-[1.5rem] dark:text-[#F8FAFC]">
             No items match your current filters
           </h3>
-          <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
+          <p className="mx-auto mt-1.5 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] text-[#475569] dark:text-[#94A3B8]">
             {filter.status === 'missed'
               ? 'You have no weak or missed items matching this selection right now. Great work!'
               : 'Try broadening your topic, format, or mastery focus filters to view questions.'}
@@ -193,7 +194,7 @@ export function PracticeView({
                 status: 'all',
               })
             }
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Show All 90 Questions</span>
@@ -202,21 +203,15 @@ export function PracticeView({
       ) : (
         <div className="space-y-4">
           {/* Progress Strip */}
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
-              <span>
-                Question {safeIndex + 1} of {deck.length}
-              </span>
-              <span>
-                Checked this session: {answeredInSessionCount}/{deck.length}
-              </span>
-            </div>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-teal-600 transition-all duration-300"
-                style={{ width: `${deckPct}%` }}
-              />
-            </div>
+          <div className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 shadow-xs dark:border-[#334155] dark:bg-[#1E293B]">
+            <MomentumProgressBar
+              percentage={deckPct}
+              label={`Question ${safeIndex + 1} of ${deck.length} (${deckPct}%)`}
+              rightLabel={`Checked this session: ${answeredInSessionCount}/${deck.length}`}
+              size="md"
+              showMilestoneBadge
+              ariaLabel="Practice deck progress"
+            />
           </div>
 
           {/* Active Question Card */}
@@ -243,12 +238,12 @@ export function PracticeView({
           )}
 
           {/* Action & Navigation Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#334155] dark:bg-[#1E293B]">
             <button
               type="button"
               onClick={goPrev}
               disabled={safeIndex === 0}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Previous</span>
@@ -260,7 +255,7 @@ export function PracticeView({
                   type="button"
                   onClick={() => submitCurrentAnswer()}
                   disabled={!isAnswerProvided(currentAnswer)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
                 >
                   <Check className="h-4 w-4" />
                   <span>Check Answer</span>
@@ -273,8 +268,8 @@ export function PracticeView({
                   onClick={goNext}
                   className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
                     isSubmitted
-                      ? 'bg-slate-900 text-white hover:bg-slate-800'
-                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                      ? 'bg-[#4F46E5] text-white shadow-xs hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]'
+                      : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:bg-slate-100 dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]'
                   }`}
                 >
                   <span>Next Question</span>
@@ -284,7 +279,7 @@ export function PracticeView({
                 <button
                   type="button"
                   onClick={handleRestartDeck}
-                  className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-teal-800"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>Restart Deck</span>
@@ -294,38 +289,38 @@ export function PracticeView({
           </div>
 
           {/* Keyboard Shortcuts Bar */}
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-xl border border-slate-200/80 bg-slate-100/80 px-4 py-2.5 text-xs font-medium text-slate-600">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
-              <Keyboard className="h-3.5 w-3.5" />
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-xl border border-[#E2E8F0] bg-slate-100/80 px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-[#475569] dark:border-[#334155] dark:bg-[#1E293B]/70 dark:text-[#94A3B8]">
+            <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.04em] text-[#0F172A] dark:text-[#F8FAFC]">
+              <Keyboard className="h-3.5 w-3.5 text-[#4F46E5] dark:text-indigo-400" />
               Shortcuts:
             </span>
             <span>
-              <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold">
+              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] tabular-nums text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
                 1–4
               </kbd>{' '}
               Multiple Choice
             </span>
             <span>
-              <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold">
+              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
                 T
               </kbd>{' '}
               /{' '}
-              <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold">
+              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
                 F
               </kbd>{' '}
               True / False
             </span>
             <span>
-              <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold">
+              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
                 Enter
               </kbd>{' '}
               Check / Next
             </span>
             <span>
-              <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold">
+              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
                 ←
               </kbd>{' '}
-              <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold">
+              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
                 →
               </kbd>{' '}
               Navigate

@@ -7,6 +7,7 @@ import { PracticeView } from './components/PracticeView';
 import { ProgressDashboard } from './components/ProgressDashboard';
 import { ALL_QUESTIONS, filterQuestions, shuffleArray } from './data/questions';
 import { useQuizStore } from './hooks/useQuizStore';
+import { useTheme } from './hooks/useTheme';
 import type {
   ActiveExamData,
   AppTab,
@@ -20,6 +21,7 @@ import type {
 import { checkAnswer, isQuestionWeak } from './utils/answerMatching';
 
 export function App() {
+  const { theme, toggleTheme } = useTheme();
   const { state, stats, recordAnswer, recordExamResult, toggleMastered, resetProgress } =
     useQuizStore(ALL_QUESTIONS);
 
@@ -182,7 +184,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] transition-colors duration-200 dark:bg-[#0F172A] dark:text-[#F8FAFC]">
       <Header
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -191,6 +193,8 @@ export function App() {
         weakCount={stats.weakCount}
         currentStreak={state.currentStreak}
         examInProgress={Boolean(activeExam)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">

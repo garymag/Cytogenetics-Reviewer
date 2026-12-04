@@ -1,6 +1,7 @@
 import { BookmarkCheck, BookMarked, CheckCircle2, XCircle } from 'lucide-react';
 import type { Question } from '../types/quiz';
 import { formatCanonicalAnswer } from '../utils/answerMatching';
+import { RichText } from './RichText';
 
 interface FeedbackPanelProps {
   question: Question;
@@ -19,28 +20,37 @@ export function FeedbackPanel({
     <div
       className={`animate-fade-slide rounded-2xl border p-4 sm:p-5 ${
         isCorrect
-          ? 'border-emerald-200 bg-emerald-50/70'
-          : 'border-rose-200 bg-rose-50/70'
+          ? 'border-[#10B981]/70 bg-emerald-500/10 dark:border-[#10B981]/60 dark:bg-emerald-500/15'
+          : 'border-[#F43F5E]/70 bg-rose-500/10 dark:border-[#F43F5E]/60 dark:bg-rose-500/15'
       }`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           {isCorrect ? (
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#10B981]" />
           ) : (
-            <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
+            <XCircle className="h-5 w-5 shrink-0 text-[#F43F5E]" />
           )}
           <div>
             <p
               className={`text-sm font-bold ${
-                isCorrect ? 'text-emerald-900' : 'text-rose-900'
+                isCorrect
+                  ? 'text-emerald-900 dark:text-emerald-200'
+                  : 'text-rose-900 dark:text-rose-200'
               }`}
             >
               {isCorrect ? 'Correct!' : 'Not quite right'}
             </p>
             {!isCorrect && (
-              <p className="text-xs font-semibold text-rose-800">
-                Correct answer: <span className="underline decoration-rose-400">{formatCanonicalAnswer(question)}</span>
+              <p className="text-xs font-semibold tracking-[0.01em] text-rose-800 dark:text-rose-200">
+                Correct answer:{' '}
+                {question.type === 'identification' ? (
+                  <code>{formatCanonicalAnswer(question)}</code>
+                ) : (
+                  <span className="underline decoration-[#F43F5E]">
+                    {formatCanonicalAnswer(question)}
+                  </span>
+                )}
               </p>
             )}
           </div>
@@ -49,30 +59,32 @@ export function FeedbackPanel({
         <button
           type="button"
           onClick={onToggleMastered}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] transition ${
             isMastered
-              ? 'border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50'
-              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              ? 'border-[#10B981]/50 bg-white text-emerald-800 hover:bg-emerald-50 dark:border-[#10B981]/50 dark:bg-[#1E293B] dark:text-emerald-300 dark:hover:bg-emerald-500/10'
+              : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]'
           }`}
         >
           {isMastered ? (
             <>
-              <BookmarkCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <BookmarkCheck className="h-3.5 w-3.5 text-[#10B981]" />
               <span>Mastered</span>
             </>
           ) : (
             <>
-              <BookMarked className="h-3.5 w-3.5 text-slate-500" />
+              <BookMarked className="h-3.5 w-3.5 text-[#475569] dark:text-[#94A3B8]" />
               <span>Mark Mastered</span>
             </>
           )}
         </button>
       </div>
 
-      <p className="mt-3 text-sm leading-relaxed text-slate-800">{question.explanation}</p>
+      <p className="mt-3 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] text-[#0F172A] dark:text-[#F8FAFC]">
+        <RichText text={question.explanation} />
+      </p>
 
-      <div className="mt-3 flex items-center gap-2 text-xs font-medium text-slate-500">
-        <span className="rounded bg-white/80 px-2 py-0.5 text-slate-600 ring-1 ring-slate-200/80">
+      <div className="mt-3 flex items-center gap-2 text-xs font-semibold tracking-[0.04em]">
+        <span className="rounded border border-[#E2E8F0] bg-white/90 px-2 py-0.5 text-[#475569] dark:border-[#334155] dark:bg-[#1E293B]/90 dark:text-[#94A3B8]">
           Source: {question.reference}
         </span>
       </div>

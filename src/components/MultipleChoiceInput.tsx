@@ -1,5 +1,6 @@
 import { Check, X } from 'lucide-react';
 import type { McqQuestion } from '../types/quiz';
+import { RichText } from './RichText';
 
 interface MultipleChoiceInputProps {
   question: McqQuestion;
@@ -25,23 +26,30 @@ export function MultipleChoiceInput({
         const letter = String.fromCharCode(65 + index);
 
         let containerClass =
-          'border-slate-200 bg-white hover:border-teal-400 hover:bg-slate-50/80 text-slate-800';
-        let badgeClass = 'border-slate-300 bg-slate-100 text-slate-700';
+          'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#4F46E5]/60 hover:bg-indigo-50/40 dark:border-[#334155] dark:bg-[#0F172A]/40 dark:text-[#F8FAFC] dark:hover:border-[#6366F1]/70 dark:hover:bg-indigo-500/10';
+        let badgeClass =
+          'border-[#E2E8F0] bg-slate-100 text-[#475569] group-hover:border-[#4F46E5]/40 group-hover:text-[#4F46E5] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#94A3B8] dark:group-hover:border-[#6366F1]/50 dark:group-hover:text-indigo-300';
 
         if (showValidation) {
           if (isCorrectOption) {
-            containerClass = 'border-emerald-500 bg-emerald-50/70 text-emerald-950 ring-1 ring-emerald-500';
-            badgeClass = 'border-emerald-600 bg-emerald-600 text-white';
+            containerClass =
+              'border-[#10B981] bg-emerald-500/10 text-emerald-950 ring-1 ring-[#10B981] dark:bg-emerald-500/15 dark:text-emerald-100';
+            badgeClass = 'border-[#10B981] bg-[#10B981] text-white';
           } else if (isSelected && !isCorrectOption) {
-            containerClass = 'border-rose-400 bg-rose-50/80 text-rose-950 ring-1 ring-rose-400';
-            badgeClass = 'border-rose-600 bg-rose-600 text-white';
+            containerClass =
+              'border-[#F43F5E] bg-rose-500/10 text-rose-950 ring-1 ring-[#F43F5E] dark:bg-rose-500/15 dark:text-rose-100';
+            badgeClass = 'border-[#F43F5E] bg-[#F43F5E] text-white';
           } else {
-            containerClass = 'border-slate-200 bg-slate-50/50 text-slate-500';
-            badgeClass = 'border-slate-200 bg-slate-100 text-slate-400';
+            containerClass =
+              'border-[#E2E8F0] bg-[#F8FAFC]/70 text-[#475569] dark:border-[#334155]/70 dark:bg-[#0F172A]/25 dark:text-[#94A3B8]';
+            badgeClass =
+              'border-[#E2E8F0] bg-slate-100 text-[#475569] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#94A3B8]';
           }
         } else if (isSelected) {
-          containerClass = 'border-teal-700 bg-teal-50/70 text-teal-950 ring-1 ring-teal-700';
-          badgeClass = 'border-teal-700 bg-teal-700 text-white';
+          containerClass =
+            'border-[#4F46E5] bg-indigo-50/70 text-[#0F172A] ring-1 ring-[#4F46E5] dark:border-[#6366F1] dark:bg-indigo-500/15 dark:text-[#F8FAFC] dark:ring-[#6366F1]';
+          badgeClass =
+            'border-[#4F46E5] bg-[#4F46E5] text-white dark:border-[#6366F1] dark:bg-[#6366F1]';
         }
 
         return (
@@ -57,21 +65,23 @@ export function MultipleChoiceInput({
             }`}
           >
             <span
-              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-bold transition-colors ${badgeClass}`}
+              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-semibold tracking-[0.04em] tabular-nums transition-colors ${badgeClass}`}
             >
               {index + 1}
             </span>
 
-            <div className="flex-1 text-sm font-medium leading-relaxed sm:text-[15px]">
-              <span className="mr-1.5 font-bold opacity-60">{letter}.</span>
-              <span>{option}</span>
+            <div className="flex-1 text-[0.9375rem] font-medium leading-[1.5] tracking-[0em]">
+              <span className="mr-1.5 font-semibold opacity-70">{letter}.</span>
+              <span>
+                <RichText text={option} />
+              </span>
             </div>
 
             {showValidation && isCorrectOption && (
-              <Check className="mt-1 h-5 w-5 shrink-0 text-emerald-600" aria-label="Correct option" />
+              <Check className="mt-1 h-5 w-5 shrink-0 text-[#10B981]" aria-label="Correct option" />
             )}
             {showValidation && isSelected && !isCorrectOption && (
-              <X className="mt-1 h-5 w-5 shrink-0 text-rose-600" aria-label="Incorrect selection" />
+              <X className="mt-1 h-5 w-5 shrink-0 text-[#F43F5E]" aria-label="Incorrect selection" />
             )}
           </button>
         );

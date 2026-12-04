@@ -11,6 +11,7 @@ import {
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import type { ActiveExamData, UserAnswer } from '../types/quiz';
 import { formatDuration, isAnswerProvided } from '../utils/answerMatching';
+import { MomentumProgressBar } from './MomentumIndicators';
 import { QuestionCard } from './QuestionCard';
 
 interface ExamSessionProps {
@@ -62,6 +63,8 @@ export function ExamSession({
     isAnswerProvided(exam.answers[q.id]),
   ).length;
   const unansweredCount = exam.questions.length - answeredCount;
+  const completionPct =
+    exam.questions.length > 0 ? Math.round((answeredCount / exam.questions.length) * 100) : 0;
 
   const goPrev = useCallback(() => {
     setCurrentIndex((i) => Math.max(0, i - 1));
@@ -107,12 +110,12 @@ export function ExamSession({
 
   const timerTone =
     remainingSeconds === null
-      ? 'border-slate-200 bg-slate-50 text-slate-700'
+      ? 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC]'
       : remainingSeconds <= 60
-        ? 'border-rose-300 bg-rose-50 text-rose-800 animate-pulse'
+        ? 'border-[#F43F5E] bg-rose-500/10 text-rose-800 animate-pulse dark:border-[#F43F5E] dark:bg-rose-500/15 dark:text-rose-200'
         : remainingSeconds <= 300
-          ? 'border-amber-300 bg-amber-50 text-amber-800'
-          : 'border-teal-200 bg-teal-50 text-teal-900';
+          ? 'border-[#F59E0B] bg-amber-500/10 text-amber-900 dark:border-[#FBBF24] dark:bg-amber-400/15 dark:text-[#FBBF24]'
+          : 'border-[#4F46E5]/30 bg-indigo-50 text-[#4338CA] dark:border-[#6366F1]/40 dark:bg-indigo-500/15 dark:text-indigo-200';
 
   const navigatorGrid = (
     <div className="grid grid-cols-5 gap-2 sm:grid-cols-6 lg:grid-cols-5">
@@ -121,11 +124,14 @@ export function ExamSession({
         const isAnswered = isAnswerProvided(exam.answers[q.id]);
         const isFlagged = exam.flaggedIds.includes(q.id);
 
-        let btnClass = 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+        let btnClass =
+          'border-[#E2E8F0] bg-white text-[#475569] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#94A3B8] dark:hover:bg-[#0F172A]';
         if (isCurrent) {
-          btnClass = 'border-slate-900 bg-slate-900 text-white ring-2 ring-slate-900/20';
+          btnClass =
+            'border-[#4F46E5] bg-[#4F46E5] text-white ring-2 ring-[#4F46E5]/25 dark:border-[#6366F1] dark:bg-[#6366F1] dark:ring-[#6366F1]/30';
         } else if (isAnswered) {
-          btnClass = 'border-teal-300 bg-teal-50 text-teal-900';
+          btnClass =
+            'border-indigo-300 bg-indigo-50 text-[#4338CA] dark:border-indigo-500/50 dark:bg-indigo-500/20 dark:text-indigo-200';
         }
 
         return (
@@ -136,13 +142,13 @@ export function ExamSession({
               setCurrentIndex(idx);
               setShowMobileNav(false);
             }}
-            className={`relative flex h-9 items-center justify-center rounded-lg border text-xs font-bold transition ${btnClass}`}
+            className={`relative flex h-9 items-center justify-center rounded-lg border font-mono text-xs font-semibold tabular-nums transition ${btnClass}`}
           >
             {idx + 1}
             {isFlagged && (
               <span
                 aria-label="Flagged"
-                className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-white"
+                className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#F59E0B] ring-2 ring-white dark:bg-[#FBBF24] dark:ring-[#1E293B]"
               />
             )}
           </button>
@@ -154,55 +160,63 @@ export function ExamSession({
   return (
     <div className="space-y-4">
       {/* Exam Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-xs sm:px-6">
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-bold text-slate-900">
-            Mock Exam • {answeredCount}/{exam.questions.length} answered
-          </span>
-          {exam.flaggedIds.length > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
-              <Flag className="h-3 w-3 fill-amber-500 text-amber-600" />
-              {exam.flaggedIds.length} flagged
+      <div className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-3.5 shadow-xs sm:px-6 dark:border-[#334155] dark:bg-[#1E293B]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-bold tracking-[-0.01em] tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+              Mock Exam • {answeredCount}/{exam.questions.length} answered ({completionPct}%)
             </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <div
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-sm font-bold ${timerTone}`}
-          >
-            <Clock className="h-4 w-4" />
-            <span>
-              {remainingSeconds !== null
-                ? formatDuration(remainingSeconds)
-                : formatDuration(elapsedSeconds)}
-            </span>
+            {exam.flaggedIds.length > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#F59E0B]/40 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold tracking-[0.04em] tabular-nums text-amber-900 dark:border-[#FBBF24]/40 dark:bg-amber-400/15 dark:text-[#FBBF24]">
+                <Flag className="h-3 w-3 fill-[#F59E0B]/30 text-[#F59E0B] dark:fill-[#FBBF24]/30 dark:text-[#FBBF24]" />
+                {exam.flaggedIds.length} flagged
+              </span>
+            )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowMobileNav((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 lg:hidden"
-          >
-            <Grid className="h-4 w-4" />
-            <span>Map</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-sm font-bold tabular-nums ${timerTone}`}
+            >
+              <Clock className="h-4 w-4" />
+              <span>
+                {remainingSeconds !== null
+                  ? formatDuration(remainingSeconds)
+                  : formatDuration(elapsedSeconds)}
+              </span>
+            </div>
 
-          <button
-            type="button"
-            onClick={handleRequestSubmit}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-teal-800"
-          >
-            <Send className="h-4 w-4" />
-            <span>Submit Exam</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setShowMobileNav((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] lg:hidden dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC]"
+            >
+              <Grid className="h-4 w-4" />
+              <span>Map</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRequestSubmit}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
+            >
+              <Send className="h-4 w-4" />
+              <span>Submit Exam</span>
+            </button>
+          </div>
         </div>
+
+        <MomentumProgressBar
+          percentage={completionPct}
+          size="sm"
+          ariaLabel="Exam completion progress"
+        />
       </div>
 
       {/* Mobile collapsible navigator */}
       {showMobileNav && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:hidden">
-          <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs lg:hidden dark:border-[#334155] dark:bg-[#1E293B]">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
             Question Navigator
           </p>
           {navigatorGrid}
@@ -225,12 +239,12 @@ export function ExamSession({
             autoFocusInput={true}
           />
 
-          <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#334155] dark:bg-[#1E293B]">
             <button
               type="button"
               onClick={goPrev}
               disabled={currentIndex === 0}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Previous</span>
@@ -240,7 +254,7 @@ export function ExamSession({
               <button
                 type="button"
                 onClick={goNext}
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
               >
                 <span>Next</span>
                 <ArrowRight className="h-4 w-4" />
@@ -249,7 +263,7 @@ export function ExamSession({
               <button
                 type="button"
                 onClick={handleRequestSubmit}
-                className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-teal-800"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
               >
                 <Send className="h-4 w-4" />
                 <span>Finish &amp; Grade</span>
@@ -259,25 +273,25 @@ export function ExamSession({
         </div>
 
         {/* Desktop Navigator Sidebar */}
-        <aside className="hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:block">
-          <div className="border-b border-slate-100 pb-3">
-            <h3 className="text-sm font-bold text-slate-900">Question Map</h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+        <aside className="hidden rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs lg:block dark:border-[#334155] dark:bg-[#1E293B]">
+          <div className="border-b border-slate-100 pb-3 dark:border-[#334155]/70">
+            <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">Question Map</h3>
+            <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
               Jump directly to any item before submitting.
             </p>
           </div>
           <div className="mt-3">{navigatorGrid}</div>
-          <div className="mt-4 space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-500">
+          <div className="mt-4 space-y-1.5 border-t border-slate-100 pt-3 text-xs font-semibold tracking-[0.04em] tabular-nums text-[#475569] dark:border-[#334155]/70 dark:text-[#94A3B8]">
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded border border-teal-300 bg-teal-50" />
+              <span className="h-3 w-3 rounded border border-indigo-300 bg-indigo-50 dark:border-indigo-500/50 dark:bg-indigo-500/20" />
               <span>Answered ({answeredCount})</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded border border-slate-200 bg-white" />
+              <span className="h-3 w-3 rounded border border-[#E2E8F0] bg-white dark:border-[#334155] dark:bg-[#0F172A]/50" />
               <span>Unanswered ({unansweredCount})</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B] dark:bg-[#FBBF24]" />
               <span>Flagged ({exam.flaggedIds.length})</span>
             </div>
           </div>
@@ -289,16 +303,18 @@ export function ExamSession({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4 backdrop-blur-xs"
         >
-          <div className="animate-fade-slide w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+          <div className="animate-fade-slide w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-[#334155] dark:bg-[#1E293B]">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-800 dark:bg-amber-400/15 dark:text-[#FBBF24]">
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">Submit Mock Exam?</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                  Submit Mock Exam?
+                </h3>
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   {unansweredCount > 0
                     ? `You still have ${unansweredCount} unanswered ${
                         unansweredCount === 1 ? 'question' : 'questions'
@@ -312,7 +328,7 @@ export function ExamSession({
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]"
               >
                 Keep Reviewing
               </button>
@@ -322,7 +338,7 @@ export function ExamSession({
                   setShowConfirmModal(false);
                   onSubmitExam(elapsedSeconds);
                 }}
-                className="rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800"
+                className="rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-bold text-white hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
               >
                 Submit &amp; Grade
               </button>
