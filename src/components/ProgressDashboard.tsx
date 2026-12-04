@@ -339,7 +339,7 @@ export function ProgressDashboard({
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="rounded-lg border border-[#E7E0D4] bg-[#FAF7F2] px-3 py-1.5 text-xs font-semibold text-[#52505B] transition-colors duration-200 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]"
+                className="rounded-lg border border-[#E7E0D4] bg-[#FAF7F2] px-3 py-1.5 text-xs font-semibold text-[#52505B] transition-colors duration-200 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]"
               >
                 Cancel
               </button>

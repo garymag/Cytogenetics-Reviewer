@@ -246,7 +246,7 @@ export function PracticeView({
               type="button"
               onClick={goPrev}
               disabled={safeIndex === 0}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2.5 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#07070A]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2.5 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Previous</span>
@@ -272,7 +272,7 @@ export function PracticeView({
                   className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors duration-200 ${
                     isSubmitted
                       ? 'bg-[#EA580C] text-[#FFFFFF] shadow-xs hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]'
-                      : 'border border-[#E7E0D4] bg-[#FAF7F2] text-[#121216] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#07070A]'
+                      : 'border border-[#E7E0D4] bg-[#FAF7F2] text-[#121216] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]'
                   }`}
                 >
                   <span>Next Question</span>

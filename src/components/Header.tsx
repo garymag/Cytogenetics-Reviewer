@@ -86,7 +86,7 @@ export function Header({
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] transition-colors duration-200 hover:border-[#7C3AED]/50 hover:text-[#7C3AED] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#A09EAB] dark:hover:border-[#8B5CF6]/50 dark:hover:text-[#FACC15]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] transition-colors duration-200 hover:border-[#7C3AED]/50 hover:bg-[#7C3AED]/[0.06] hover:text-[#7C3AED] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#A09EAB] dark:hover:border-[#8B5CF6]/50 dark:hover:bg-[#1E1E2B] dark:hover:text-[#FACC15]"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -142,7 +142,7 @@ export function Header({
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] transition-colors duration-200 hover:border-[#7C3AED]/50 hover:bg-[#7C3AED]/[0.06] hover:text-[#7C3AED] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#A09EAB] dark:hover:border-[#8B5CF6]/50 dark:hover:bg-[#15151D] dark:hover:text-[#FACC15]"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] transition-colors duration-200 hover:border-[#7C3AED]/50 hover:bg-[#7C3AED]/[0.06] hover:text-[#7C3AED] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#A09EAB] dark:hover:border-[#8B5CF6]/50 dark:hover:bg-[#1E1E2B] dark:hover:text-[#FACC15]"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>

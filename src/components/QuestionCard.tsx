@@ -75,7 +75,7 @@ export function QuestionCard({
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
                 isFlagged
                   ? 'border-[#FACC15] bg-[#FACC15]/20 text-[#A16207] dark:border-[#FACC15]/60 dark:bg-[#FACC15]/15 dark:text-[#FACC15]'
-                  : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#0B0B0F] dark:hover:text-[#FAF7F2]'
+                  : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]'
               }`}
             >
               <Flag

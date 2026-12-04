@@ -81,7 +81,7 @@ export function FeedbackPanel({
           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
             isMastered
               ? 'border-[#10B981]/50 bg-[#FFFFFF] text-emerald-800 hover:bg-emerald-50 dark:border-[#10B981]/50 dark:bg-[#15151D] dark:text-emerald-300 dark:hover:bg-[#10B981]/10'
-              : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#FAF7F2] dark:hover:bg-[#0B0B0F]'
+              : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]'
           }`}
         >
           {isMastered ? (

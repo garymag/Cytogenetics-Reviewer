@@ -76,7 +76,7 @@ export function FilterBar({
             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
               filter.shuffle
                 ? 'border-[#7C3AED] bg-[rgba(124,58,237,0.10)] text-[#6D28D9] dark:border-[#8B5CF6] dark:bg-[#8B5CF6]/15 dark:text-[#C4B5FD]'
-                : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#0B0B0F] dark:hover:text-[#FAF7F2]'
+                : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]'
             }`}
           >
             <Shuffle className="h-3.5 w-3.5" />
@@ -87,7 +87,7 @@ export function FilterBar({
             type="button"
             onClick={onResetSession}
             title="Restart current deck from item 1"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E0D4] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#52505B] transition-colors duration-200 hover:bg-[#FAF7F2] hover:text-[#121216] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#0B0B0F] dark:hover:text-[#FAF7F2]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E0D4] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#52505B] transition-colors duration-200 hover:bg-[#FAF7F2] hover:text-[#121216] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Restart Deck</span>
@@ -124,7 +124,7 @@ export function FilterBar({
             className={`rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
               filter.topics.length === 0
                 ? 'border-[#7C3AED] bg-[#7C3AED] text-white shadow-xs dark:border-[#8B5CF6] dark:bg-[#8B5CF6]'
-                : 'border-[#E7E0D4] bg-[#FAF7F2] text-[#52505B] hover:border-[#7C3AED]/40 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:border-[#8B5CF6]/50 dark:hover:text-[#FAF7F2]'
+                : 'border-[#E7E0D4] bg-[#FAF7F2] text-[#52505B] hover:border-[#7C3AED]/40 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:border-[#8B5CF6]/50 dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]'
             }`}
           >
             All Topics
@@ -139,7 +139,7 @@ export function FilterBar({
                 className={`rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
                   active
                     ? 'border-[#7C3AED] bg-[#7C3AED] text-white shadow-xs dark:border-[#8B5CF6] dark:bg-[#8B5CF6]'
-                    : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:border-[#7C3AED]/45 hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:border-[#8B5CF6]/50 dark:hover:bg-[#0B0B0F]'
+                    : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:border-[#7C3AED]/45 hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:border-[#8B5CF6]/50 dark:hover:bg-[#1E1E2B]'
                 }`}
               >
                 {topic.shortTitle}{' '}
@@ -167,7 +167,7 @@ export function FilterBar({
               className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
                 filter.types.length === 0
                   ? 'border-[#EC4899] bg-[#EC4899] text-white dark:border-[#F472B6] dark:bg-[#F472B6] dark:text-[#0B0B0F]'
-                  : 'border-[#E7E0D4] bg-[#FAF7F2] text-[#52505B] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]'
+                  : 'border-[#E7E0D4] bg-[#FAF7F2] text-[#52505B] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]'
               }`}
             >
               All Formats
@@ -182,7 +182,7 @@ export function FilterBar({
                   className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
                     active
                       ? 'border-[#EC4899] bg-[#EC4899]/10 text-[#BE185D] dark:border-[#F472B6] dark:bg-[#F472B6]/15 dark:text-[#F472B6]'
-                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:border-[#EC4899]/40 hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:border-[#F472B6]/40 dark:hover:text-[#FAF7F2]'
+                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:border-[#EC4899]/40 hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:border-[#F472B6]/40 dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]'
                   }`}
                 >
                   {qt.label}
@@ -222,7 +222,7 @@ export function FilterBar({
                   className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] tabular-nums transition-colors duration-200 ${
                     active
                       ? activeClass
-                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]'
+                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]'
                   }`}
                 >
                   {opt.label}

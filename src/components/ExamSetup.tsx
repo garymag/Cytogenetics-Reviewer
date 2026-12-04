@@ -118,8 +118,8 @@ export function ExamSetup({
                     isSelected
                       ? 'border-[#7C3AED] bg-[rgba(124,58,237,0.10)] text-[#121216] ring-1 ring-[#7C3AED]/35 dark:border-[#8B5CF6] dark:bg-[#8B5CF6]/15 dark:text-[#FAF7F2]'
                       : isAll
-                        ? 'border-[#E7E0D4] bg-[#FAF7F2] text-[#121216] hover:border-[#7C3AED]/45 dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:border-[#8B5CF6]/50'
-                        : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/25 dark:text-[#A09EAB] dark:hover:bg-[#0B0B0F]/60'
+                        ? 'border-[#E7E0D4] bg-[#FAF7F2] text-[#121216] hover:border-[#7C3AED]/45 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:border-[#8B5CF6]/50 dark:hover:bg-[#1E1E2B]'
+                        : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/25 dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]'
                   }`}
                 >
                   <span className="truncate">{topic.shortTitle}</span>
@@ -160,7 +160,7 @@ export function ExamSetup({
                   className={`rounded-xl border px-4 py-2 text-sm font-semibold transition-colors duration-200 ${
                     active
                       ? 'border-[#EC4899] bg-[#EC4899]/12 text-[#BE185D] shadow-xs dark:border-[#F472B6] dark:bg-[#F472B6]/15 dark:text-[#F472B6]'
-                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]'
+                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]'
                   }`}
                 >
                   {fmt.label}
@@ -194,7 +194,7 @@ export function ExamSetup({
                     className={`rounded-xl border px-3.5 py-2 text-sm font-semibold tabular-nums transition-colors duration-200 ${
                       active
                         ? 'border-[#7C3AED] bg-[#7C3AED] text-white dark:border-[#8B5CF6] dark:bg-[#8B5CF6]'
-                        : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:bg-[#FAF7F2] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:bg-[#0B0B0F]'
+                        : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:bg-[#FAF7F2] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]'
                     }`}
                   >
                     {label}
@@ -214,7 +214,7 @@ export function ExamSetup({
               className={`mt-2.5 flex w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left text-sm font-semibold tabular-nums transition-colors duration-200 ${
                 prioritizeMissed
                   ? 'border-[#EC4899] bg-[#EC4899]/12 text-[#BE185D] dark:border-[#F472B6] dark:bg-[#F472B6]/15 dark:text-[#F472B6]'
-                  : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:bg-[#0B0B0F]'
+                  : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]'
               }`}
             >
               <span className="flex items-center gap-2">
@@ -280,7 +280,7 @@ export function ExamSetup({
                   className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] tabular-nums transition-colors duration-200 ${
                     timeLimitMinutes === mins
                       ? 'border-[#7C3AED] bg-[rgba(124,58,237,0.10)] text-[#6D28D9] dark:border-[#8B5CF6] dark:bg-[#8B5CF6]/20 dark:text-[#C4B5FD]'
-                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]'
+                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]'
                   }`}
                 >
                   {mins} min

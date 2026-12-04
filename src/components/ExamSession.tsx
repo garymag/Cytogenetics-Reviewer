@@ -123,7 +123,7 @@ export function ExamSession({
         const isFlagged = exam.flaggedIds.includes(q.id);
 
         let btnClass =
-          'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#0B0B0F]';
+          'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]';
         if (isCurrent) {
           btnClass =
             'border-[#7C3AED] bg-[#7C3AED] text-white ring-2 ring-[#7C3AED]/25 dark:border-[#8B5CF6] dark:bg-[#8B5CF6] dark:ring-[#8B5CF6]/30';
@@ -242,7 +242,7 @@ export function ExamSession({
               type="button"
               onClick={goPrev}
               disabled={currentIndex === 0}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2.5 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#07070A]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2.5 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Previous</span>
@@ -328,7 +328,7 @@ export function ExamSession({
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
-                className="rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#07070A]"
+                className="rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
               >
                 Keep Reviewing
               </button>
