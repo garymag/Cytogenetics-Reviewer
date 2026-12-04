@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, ClipboardCheck, Dna, Moon, Sun } from 'lucide-react';
+import { BarChart3, BookOpen, ClipboardCheck, Dna, FileText, Moon, Sun } from 'lucide-react';
 import type { ThemeMode } from '../hooks/useTheme';
 import type { AppTab } from '../types/quiz';
 import { MasteryRing, StreakBadge } from './MomentumIndicators';
@@ -9,6 +9,8 @@ interface HeaderProps {
   masteredCount: number;
   totalQuestions: number;
   weakCount: number;
+  reviewedCount: number;
+  totalTopics: number;
   currentStreak: number;
   examInProgress: boolean;
   theme: ThemeMode;
@@ -21,6 +23,8 @@ export function Header({
   masteredCount,
   totalQuestions,
   weakCount,
+  reviewedCount,
+  totalTopics,
   currentStreak,
   examInProgress,
   theme,
@@ -33,7 +37,15 @@ export function Header({
     label: string;
     icon: typeof BookOpen;
     badge?: number | string;
+    badgeTone?: 'pink' | 'yellow';
   }> = [
+    {
+      id: 'lecture',
+      label: 'Lecture',
+      icon: FileText,
+      badge: `${reviewedCount}/${totalTopics}`,
+      badgeTone: 'yellow',
+    },
     { id: 'practice', label: 'Practice', icon: BookOpen },
     {
       id: 'exam',
@@ -45,6 +57,7 @@ export function Header({
       label: 'Progress',
       icon: BarChart3,
       badge: weakCount > 0 ? weakCount : undefined,
+      badgeTone: 'pink',
     },
   ];
 
@@ -116,7 +129,13 @@ export function Header({
                   <Icon className="h-4 w-4 shrink-0" />
                   <span>{tab.label}</span>
                   {tab.badge !== undefined && (
-                    <span className="ml-0.5 inline-flex items-center justify-center rounded-full bg-[#EC4899]/15 px-1.5 py-0.5 text-xs font-semibold leading-none tracking-[0.04em] tabular-nums text-[#BE185D] dark:bg-[#F472B6]/20 dark:text-[#F472B6]">
+                    <span
+                      className={`ml-0.5 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none tracking-[0.04em] tabular-nums ${
+                        tab.badgeTone === 'yellow'
+                          ? 'bg-[#FACC15]/25 text-[#A16207] dark:bg-[#FACC15]/15 dark:text-[#FACC15]'
+                          : 'bg-[#EC4899]/15 text-[#BE185D] dark:bg-[#F472B6]/20 dark:text-[#F472B6]'
+                      }`}
+                    >
                       {tab.badge}
                     </span>
                   )}

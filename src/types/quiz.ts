@@ -79,11 +79,45 @@ export interface ExamHistoryEntry {
 export interface PersistedQuizState {
   progress: Record<string, QuestionProgress>;
   examHistory: ExamHistoryEntry[];
+  reviewedTopics: TopicId[];
   currentStreak: number;
   bestStreak: number;
 }
 
-export type AppTab = 'practice' | 'exam' | 'progress';
+export type AppTab = 'lecture' | 'practice' | 'exam' | 'progress';
+
+export interface LectureCodeExample {
+  id: string;
+  title: string;
+  languageLabel: string;
+  code: string;
+  output: string;
+  caption?: string;
+}
+
+export interface LectureCompareTable {
+  id: string;
+  title: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface LectureExamTrap {
+  id: string;
+  title: string;
+  body: string;
+}
+
+export interface TopicLecture {
+  topicId: TopicId;
+  subtitle: string;
+  sourceRefs: string[];
+  summary: string[];
+  keyTakeaways: string[];
+  examples: LectureCodeExample[];
+  tables: LectureCompareTable[];
+  examTraps: LectureExamTrap[];
+}
 
 export type StatusFilter = 'all' | 'missed' | 'unmastered' | 'mastered';
 

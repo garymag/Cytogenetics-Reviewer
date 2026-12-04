@@ -2,7 +2,9 @@ import { useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
+  Check,
   CheckCircle2,
+  FileText,
   Flame,
   History,
   Target,
@@ -34,7 +36,9 @@ interface ProgressDashboardProps {
     >;
   };
   bestStreak: number;
+  reviewedTopics: TopicId[];
   examHistory: ExamHistoryEntry[];
+  onReadTopic: (topicId: TopicId) => void;
   onDrillTopic: (topicId: TopicId) => void;
   onDrillWeakItems: () => void;
   onResetProgress: () => void;
@@ -43,7 +47,9 @@ interface ProgressDashboardProps {
 export function ProgressDashboard({
   stats,
   bestStreak,
+  reviewedTopics,
   examHistory,
+  onReadTopic,
   onDrillTopic,
   onDrillWeakItems,
   onResetProgress,
@@ -138,8 +144,9 @@ export function ProgressDashboard({
             <h2 className="text-[1.25rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#121216] sm:text-[1.5rem] dark:text-[#FAF7F2]">
               Mastery by Topic
             </h2>
-            <p className="mt-0.5 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] text-[#52505B] dark:text-[#A09EAB]">
-              Jump straight into Practice Mode for any topic you want to strengthen.
+            <p className="mt-0.5 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] tabular-nums text-[#52505B] dark:text-[#A09EAB]">
+              {reviewedTopics.length}/{TOPICS.length} lectures reviewed • Jump straight into Lecture
+              or Practice Mode for any topic.
             </p>
           </div>
           {stats.weakCount > 0 && (
@@ -168,9 +175,17 @@ export function ProgressDashboard({
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-bold tracking-[-0.01em] text-[#121216] dark:text-[#FAF7F2]">
-                      {topic.title}
-                    </h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-bold tracking-[-0.01em] text-[#121216] dark:text-[#FAF7F2]">
+                        {topic.title}
+                      </h3>
+                      {reviewedTopics.includes(topic.id) && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#FACC15]/70 bg-[#FACC15]/25 px-2 py-0.5 text-xs font-semibold tracking-[0.04em] text-[#A16207] dark:border-[#FACC15]/50 dark:bg-[#FACC15]/15 dark:text-[#FACC15]">
+                          <Check className="h-3 w-3" />
+                          <span>Reviewed</span>
+                        </span>
+                      )}
+                    </div>
                     <span
                       className={`shrink-0 rounded-md border px-2 py-0.5 text-xs font-semibold tracking-[0.04em] tabular-nums ${topic.badgeClass}`}
                     >
@@ -192,14 +207,24 @@ export function ProgressDashboard({
                     size="sm"
                     ariaLabel={`${topic.shortTitle} mastery`}
                   />
-                  <button
-                    type="button"
-                    onClick={() => onDrillTopic(topic.id)}
-                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.04em] text-[#7C3AED] transition-colors duration-200 hover:text-[#6D28D9] dark:text-[#C4B5FD] dark:hover:text-[#FAF7F2]"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    <span>Practice {topic.shortTitle}</span>
-                  </button>
+                  <div className="mt-3 flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => onReadTopic(topic.id)}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.04em] text-[#52505B] transition-colors duration-200 hover:text-[#121216] dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      <span>Read Lecture</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDrillTopic(topic.id)}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.04em] text-[#7C3AED] transition-colors duration-200 hover:text-[#6D28D9] dark:text-[#C4B5FD] dark:hover:text-[#FAF7F2]"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      <span>Practice {topic.shortTitle}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             );

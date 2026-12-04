@@ -5,6 +5,7 @@ const STORAGE_KEY = 'cytogenetics_reviewer_state_v1';
 export const DEFAULT_PERSISTED_STATE: PersistedQuizState = {
   progress: {},
   examHistory: [],
+  reviewedTopics: [],
   currentStreak: 0,
   bestStreak: 0,
 };
@@ -18,6 +19,7 @@ export function loadQuizState(): PersistedQuizState {
     return {
       progress: parsed.progress && typeof parsed.progress === 'object' ? parsed.progress : {},
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+      reviewedTopics: Array.isArray(parsed.reviewedTopics) ? parsed.reviewedTopics : [],
       currentStreak: typeof parsed.currentStreak === 'number' ? parsed.currentStreak : 0,
       bestStreak: typeof parsed.bestStreak === 'number' ? parsed.bestStreak : 0,
     };

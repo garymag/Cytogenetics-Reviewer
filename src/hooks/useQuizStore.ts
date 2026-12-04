@@ -78,6 +78,7 @@ export function useQuizStore(allQuestions: Question[]) {
         }
 
         return {
+          ...prev,
           progress: nextProgress,
           examHistory: [entry, ...prev.examHistory].slice(0, 30),
           currentStreak: nextStreak,
@@ -87,6 +88,18 @@ export function useQuizStore(allQuestions: Question[]) {
     },
     [],
   );
+
+  const toggleTopicReviewed = useCallback((topicId: TopicId) => {
+    setState((prev) => {
+      const exists = prev.reviewedTopics.includes(topicId);
+      return {
+        ...prev,
+        reviewedTopics: exists
+          ? prev.reviewedTopics.filter((id) => id !== topicId)
+          : [...prev.reviewedTopics, topicId],
+      };
+    });
+  }, []);
 
   const toggleMastered = useCallback((questionId: string) => {
     setState((prev) => {
@@ -192,6 +205,7 @@ export function useQuizStore(allQuestions: Question[]) {
     recordAnswer,
     recordExamResult,
     toggleMastered,
+    toggleTopicReviewed,
     resetProgress,
   };
 }

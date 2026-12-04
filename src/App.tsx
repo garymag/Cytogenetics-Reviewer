@@ -1,11 +1,13 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ExamSession } from './components/ExamSession';
 import { ExamSetup } from './components/ExamSetup';
 import { ExamSummary } from './components/ExamSummary';
 import { Header } from './components/Header';
+import { LectureView } from './components/LectureView';
 import { PracticeView } from './components/PracticeView';
 import { ProgressDashboard } from './components/ProgressDashboard';
 import { ALL_QUESTIONS, filterQuestions, shuffleArray } from './data/questions';
+import { TOPICS } from './data/topics';
 import { useQuizStore } from './hooks/useQuizStore';
 import { useTheme } from './hooks/useTheme';
 import type {
@@ -22,16 +24,39 @@ import { checkAnswer, isQuestionWeak } from './utils/answerMatching';
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
-  const { state, stats, recordAnswer, recordExamResult, toggleMastered, resetProgress } =
-    useQuizStore(ALL_QUESTIONS);
+  const {
+    state,
+    stats,
+    recordAnswer,
+    recordExamResult,
+    toggleMastered,
+    toggleTopicReviewed,
+    resetProgress,
+  } = useQuizStore(ALL_QUESTIONS);
 
-  const [activeTab, setActiveTab] = useState<AppTab>('practice');
+  const [activeTab, setActiveTab] = useState<AppTab>('lecture');
+  const [selectedLectureTopic, setSelectedLectureTopic] = useState<TopicId>('transcription');
   const [practiceFilter, setPracticeFilter] = useState<PracticeFilter>({
     topics: [],
     types: [],
     status: 'all',
     shuffle: false,
   });
+
+  const topicQuestionCounts = useMemo(() => {
+    const counts: Record<TopicId, number> = {
+      transcription: 0,
+      translation: 0,
+      'genetic-disorders': 0,
+      'recombinant-dna': 0,
+      'dna-technology': 0,
+      'gene-therapy': 0,
+    };
+    for (const q of ALL_QUESTIONS) {
+      counts[q.topicId] += 1;
+    }
+    return counts;
+  }, []);
 
   const [activeExam, setActiveExam] = useState<ActiveExamData | null>(null);
   const [completedExam, setCompletedExam] = useState<CompletedExamResult | null>(null);
@@ -171,6 +196,13 @@ export function App() {
       shuffle: false,
     });
     setActiveTab('practice');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleReadTopic = useCallback((topicId: TopicId) => {
+    setSelectedLectureTopic(topicId);
+    setActiveTab('lecture');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleDrillWeakItems = useCallback(() => {
@@ -181,6 +213,7 @@ export function App() {
       shuffle: false,
     });
     setActiveTab('practice');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   return (
@@ -191,6 +224,8 @@ export function App() {
         masteredCount={stats.masteredCount}
         totalQuestions={stats.totalQuestions}
         weakCount={stats.weakCount}
+        reviewedCount={state.reviewedTopics.length}
+        totalTopics={TOPICS.length}
         currentStreak={state.currentStreak}
         examInProgress={Boolean(activeExam)}
         theme={theme}
@@ -198,6 +233,17 @@ export function App() {
       />
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        {activeTab === 'lecture' && (
+          <LectureView
+            selectedTopicId={selectedLectureTopic}
+            onSelectTopic={setSelectedLectureTopic}
+            reviewedTopics={state.reviewedTopics}
+            onToggleReviewed={toggleTopicReviewed}
+            onQuizTopic={handleDrillTopic}
+            topicQuestionCounts={topicQuestionCounts}
+          />
+        )}
+
         {activeTab === 'practice' && (
           <PracticeView
             filter={practiceFilter}
@@ -244,7 +290,9 @@ export function App() {
           <ProgressDashboard
             stats={stats}
             bestStreak={state.bestStreak}
+            reviewedTopics={state.reviewedTopics}
             examHistory={state.examHistory}
+            onReadTopic={handleReadTopic}
             onDrillTopic={handleDrillTopic}
             onDrillWeakItems={handleDrillWeakItems}
             onResetProgress={resetProgress}
