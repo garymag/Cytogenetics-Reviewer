@@ -34,7 +34,7 @@ export function IdentificationInput({
     showValidation && checkAnswer(question, { type: 'identification', text });
 
   let borderClass =
-    'border-[#E7E0D4] bg-[#F2ECE1]/70 text-[#121216] placeholder:text-[#52505B]/70 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-[#282836] dark:bg-[#07070A] dark:text-[#FAF7F2] dark:placeholder:text-[#A09EAB]/70 dark:focus:border-[#8B5CF6] dark:focus:ring-[#8B5CF6]/25';
+    'border-[#E7E0D4] bg-[#F2ECE1]/70 text-[#121216] caret-[#7C3AED] placeholder:text-[#52505B]/70 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-[#282836] dark:bg-[#07070A] dark:text-[#FAF7F2] dark:caret-[#8B5CF6] dark:placeholder:text-[#A09EAB]/70 dark:focus:border-[#8B5CF6] dark:focus:bg-[#0B0B0F] dark:focus:ring-[#8B5CF6]/30';
   if (showValidation) {
     borderClass = isCorrect
       ? 'border-[#10B981] bg-[#10B981]/10 text-emerald-950 ring-1 ring-[#10B981] dark:bg-[#10B981]/15 dark:text-emerald-100'
