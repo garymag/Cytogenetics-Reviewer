@@ -39,6 +39,70 @@ interface LectureViewProps {
   topicQuestionCounts: Record<TopicId, number>;
 }
 
+function stripSectionNumber(title: string): string {
+  return title.replace(/^\d+\.\s*/, '');
+}
+
+function estimateLectureStats(lecture: TopicLecture) {
+  let words = lecture.subtitle.split(/\s+/).filter(Boolean).length;
+  let tableCount = 0;
+  let walkthroughCount = 0;
+
+  for (const outcome of lecture.learningOutcomes) {
+    words += outcome.split(/\s+/).filter(Boolean).length;
+  }
+
+  for (const sec of lecture.sections) {
+    words += sec.title.split(/\s+/).filter(Boolean).length;
+    for (const p of sec.paragraphs) {
+      words += p.split(/\s+/).filter(Boolean).length;
+    }
+    if (sec.rules) {
+      for (const r of sec.rules) {
+        words += r.term.split(/\s+/).filter(Boolean).length;
+        words += r.detail.split(/\s+/).filter(Boolean).length;
+      }
+    }
+    if (sec.examples) {
+      walkthroughCount += sec.examples.length;
+      for (const ex of sec.examples) {
+        words += ex.title.split(/\s+/).filter(Boolean).length;
+        words += ex.output.split(/\s+/).filter(Boolean).length;
+        if (ex.caption) words += ex.caption.split(/\s+/).filter(Boolean).length;
+        if (ex.annotations) {
+          for (const a of ex.annotations) {
+            words += a.split(/\s+/).filter(Boolean).length;
+          }
+        }
+      }
+    }
+    if (sec.tables) {
+      tableCount += sec.tables.length;
+      for (const tb of sec.tables) {
+        words += tb.title.split(/\s+/).filter(Boolean).length;
+        for (const row of tb.rows) {
+          for (const cell of row) {
+            words += cell.split(/\s+/).filter(Boolean).length;
+          }
+        }
+      }
+    }
+    if (sec.callouts) {
+      for (const c of sec.callouts) {
+        words += c.title.split(/\s+/).filter(Boolean).length;
+        words += c.body.split(/\s+/).filter(Boolean).length;
+      }
+    }
+  }
+
+  return {
+    readMinutes: Math.max(2, Math.round(words / 190)),
+    sectionCount: lecture.sections.length,
+    tableCount,
+    walkthroughCount
+  };
+}
+
 function sectionMatchesQuery(section: LectureSection, normalizedQuery: string): boolean {
   if (!normalizedQuery) return false;
   const haystacks: string[] = [section.title, section.badge ?? '', ...section.paragraphs];
@@ -92,8 +156,9 @@ function lectureMatchesQuery(lecture: TopicLecture, title: string, normalizedQue
 
 const CodeExampleCard: React.FC<{
   example: LectureCodeExample;
-  textSizeClass: string;
-}> = ({ example, textSizeClass }) => {
+  bodyTextClass: string;
+  searchQuery: string;
+}> = ({ example, bodyTextClass, searchQuery }) => {
   const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -120,7 +185,7 @@ const CodeExampleCard: React.FC<{
             {example.languageLabel}
           </span>
           <h4 className="text-[0.9375rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
-            {example.title}
+            <RichText text={example.title} mode="highlighter" searchQuery={searchQuery} />
           </h4>
         </div>
 
@@ -143,8 +208,8 @@ const CodeExampleCard: React.FC<{
       </div>
 
       {example.caption && (
-        <p className="px-4 py-2.5 text-[0.8125rem] text-[#52505B] dark:text-[#A09EAB] border-b border-[#E7E0D4]/70 dark:border-[#282836]/70">
-          <RichText text={example.caption} />
+        <p className="px-4 py-2.5 text-[0.875rem] leading-[1.6] text-[#2D2C36] dark:text-[#DBD8E3] border-b border-[#E7E0D4]/70 dark:border-[#282836]/70">
+          <RichText text={example.caption} mode="highlighter" searchQuery={searchQuery} />
         </p>
       )}
 
@@ -168,14 +233,16 @@ const CodeExampleCard: React.FC<{
       )}
 
       {example.annotations && example.annotations.length > 0 && (
-        <div className="border-t border-[#E7E0D4] dark:border-[#282836] px-4 py-3.5 bg-[#FAF7F2]/60 dark:bg-[#101017]">
-          <p className="text-[0.75rem] font-semibold uppercase tracking-wider text-[#52505B] dark:text-[#A09EAB] mb-2">
-            Line-by-Line Walkthrough
+        <div className="border-t border-[#E7E0D4] dark:border-[#282836] px-4 py-4 bg-[#FAF7F2]/60 dark:bg-[#101017]">
+          <p className="text-[0.75rem] font-bold uppercase tracking-wider text-[#52505B] dark:text-[#A09EAB] mb-2">
+            Step-by-Step Breakdown
           </p>
-          <ol className={`space-y-1.5 list-decimal pl-5 max-w-[65ch] ${textSizeClass} leading-[1.65] text-[#52505B] dark:text-[#A09EAB]`}>
+          <ol
+            className={`space-y-2 list-decimal pl-5 max-w-[65ch] ${bodyTextClass} text-[#2D2C36] dark:text-[#DBD8E3]`}
+          >
             {example.annotations.map((note, idx) => (
               <li key={idx}>
-                <RichText text={note} />
+                <RichText text={note} mode="highlighter" searchQuery={searchQuery} />
               </li>
             ))}
           </ol>
@@ -185,20 +252,23 @@ const CodeExampleCard: React.FC<{
   );
 };
 
-const ComparisonTableCard: React.FC<{ table: LectureCompareTable }> = ({ table }) => (
+const ComparisonTableCard: React.FC<{
+  table: LectureCompareTable;
+  searchQuery: string;
+}> = ({ table, searchQuery }) => (
   <div className="rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FFFFFF] dark:bg-[#15151D] overflow-hidden">
     <div className="px-4 py-3 border-b border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#12121A]">
       <h4 className="text-[0.9375rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
-        {table.title}
+        <RichText text={table.title} mode="highlighter" searchQuery={searchQuery} />
       </h4>
       {table.caption && (
-        <p className="mt-1 text-[0.8125rem] text-[#52505B] dark:text-[#A09EAB]">
-          <RichText text={table.caption} />
+        <p className="mt-1 text-[0.8125rem] text-[#2D2C36] dark:text-[#DBD8E3]">
+          <RichText text={table.caption} mode="highlighter" searchQuery={searchQuery} />
         </p>
       )}
     </div>
     <div className="overflow-x-auto">
-      <table className="w-full text-left border-collapse text-[0.875rem]">
+      <table className="w-full text-left border-collapse text-[0.9375rem]">
         <thead>
           <tr className="bg-[#7C3AED]/[0.08] dark:bg-[#8B5CF6]/[0.15] border-b border-[#E7E0D4] dark:border-[#282836]">
             {table.headers.map((header, idx) => (
@@ -220,13 +290,13 @@ const ComparisonTableCard: React.FC<{ table: LectureCompareTable }> = ({ table }
               {row.map((cell, cellIdx) => (
                 <td
                   key={cellIdx}
-                  className={`px-4 py-3 align-top leading-[1.6] ${
+                  className={`px-4 py-3.5 align-top leading-[1.68] ${
                     cellIdx === 0
-                      ? 'font-semibold text-[#121216] dark:text-[#FAF7F2] min-w-[9rem]'
-                      : 'text-[#52505B] dark:text-[#A09EAB]'
+                      ? 'font-semibold text-[#121216] dark:text-[#FAF7F2] min-w-[9.5rem]'
+                      : 'text-[#2D2C36] dark:text-[#DBD8E3]'
                   }`}
                 >
-                  <RichText text={cell} />
+                  <RichText text={cell} mode="highlighter" searchQuery={searchQuery} />
                 </td>
               ))}
             </tr>
@@ -239,8 +309,9 @@ const ComparisonTableCard: React.FC<{ table: LectureCompareTable }> = ({ table }
 
 const CalloutCard: React.FC<{
   callout: LectureCallout;
-  textSizeClass: string;
-}> = ({ callout, textSizeClass }) => {
+  bodyTextClass: string;
+  searchQuery: string;
+}> = ({ callout, bodyTextClass, searchQuery }) => {
   const isTrap = callout.kind === 'trap';
 
   return (
@@ -263,18 +334,28 @@ const CalloutCard: React.FC<{
         </span>
       </div>
       <h4
-        className={`text-[0.9375rem] font-semibold mb-1.5 ${
+        className={`text-[1rem] font-semibold mb-1.5 ${
           isTrap
             ? 'text-[#BE185D] dark:text-[#F9A8D4]'
             : 'text-[#A16207] dark:text-[#FACC15]'
         }`}
       >
-        {callout.title}
+        <RichText
+          text={callout.title}
+          mode="highlighter"
+          highlightTone={isTrap ? 'pink' : 'yellow'}
+          searchQuery={searchQuery}
+        />
       </h4>
       <p
-        className={`max-w-[65ch] ${textSizeClass} leading-[1.7] text-[#121216] dark:text-[#FAF7F2]/90`}
+        className={`max-w-[65ch] ${bodyTextClass} text-[#1F1F26] dark:text-[#EFECE6]`}
       >
-        <RichText text={callout.body} />
+        <RichText
+          text={callout.body}
+          mode="highlighter"
+          highlightTone={isTrap ? 'pink' : 'yellow'}
+          searchQuery={searchQuery}
+        />
       </p>
     </div>
   );
@@ -291,6 +372,8 @@ export const LectureView: React.FC<LectureViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [textSize, setTextSize] = useState<LectureTextSize>(readInitialTextSize);
+  const [objectivesOpen, setObjectivesOpen] = useState(true);
+  const [activeSectionId, setActiveSectionId] = useState<string>('');
 
   const handleTextSizeChange = (next: LectureTextSize) => {
     setTextSize(next);
@@ -320,7 +403,13 @@ export const LectureView: React.FC<LectureViewProps> = ({
 
   const isReviewed = reviewedTopics.includes(selectedTopicId);
   const reviewedPercent = Math.round((reviewedTopics.length / TOPICS.length) * 100);
-  const textSizeClass = textSize === 'large' ? 'text-[1.0625rem]' : 'text-[0.9375rem]';
+
+  const bodyTextClass =
+    textSize === 'large'
+      ? 'text-[1.125rem] leading-[1.82]'
+      : 'text-[1rem] leading-[1.78]';
+
+  const lectureStats = useMemo(() => estimateLectureStats(currentLecture), [currentLecture]);
 
   const matchingSectionIds = useMemo(() => {
     if (!normalizedQuery) return new Set<string>();
@@ -331,6 +420,42 @@ export const LectureView: React.FC<LectureViewProps> = ({
     );
   }, [currentLecture.sections, normalizedQuery]);
 
+  useEffect(() => {
+    const firstId = currentLecture.sections[0]?.id ?? '';
+    setActiveSectionId(firstId);
+
+    if (typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const sectionElements = currentLecture.sections
+      .map((sec) => document.getElementById(sec.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (sectionElements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0 && visible[0].target.id) {
+          setActiveSectionId(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-18% 0px -62% 0px',
+        threshold: 0
+      }
+    );
+
+    for (const el of sectionElements) {
+      observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, [currentLecture]);
+
   const handleSelectTopic = (topicId: TopicId) => {
     onSelectTopic(topicId);
     setMobileMenuOpen(false);
@@ -338,6 +463,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
   };
 
   const handleJumpToSection = (sectionId: string) => {
+    setActiveSectionId(sectionId);
     const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -354,8 +480,8 @@ export const LectureView: React.FC<LectureViewProps> = ({
               Complete Cytogenetics Study Reference
             </h2>
             <p className="text-[0.875rem] text-[#52505B] dark:text-[#A09EAB]">
-              All 6 course modules reconstructed 1-to-1 from every lecture slide & reading material
-              before quizzing.
+              Highlighter-marked key terms, organized concept cards, and slide-faithful walkthroughs
+              across all 6 modules.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
@@ -374,7 +500,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
                     : 'text-[#52505B] dark:text-[#A09EAB] hover:text-[#121216] dark:hover:text-[#FAF7F2]'
                 }`}
               >
-                Normal Text
+                Normal (16px)
               </button>
               <button
                 type="button"
@@ -385,7 +511,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
                     : 'text-[#52505B] dark:text-[#A09EAB] hover:text-[#121216] dark:hover:text-[#FAF7F2]'
                 }`}
               >
-                Large Text
+                Large (18px)
               </button>
             </div>
 
@@ -405,9 +531,9 @@ export const LectureView: React.FC<LectureViewProps> = ({
 
       {/* Main Two-Column Desktop Reading Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Sticky Topic Sidebar (Desktop) & Collapsible Drawer (Mobile) */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-          <div className="bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-4 shadow-xs space-y-3">
+        {/* Sticky Left Rail: Course Modules + Live Scroll-Spy Outline */}
+        <aside className="lg:col-span-3 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto space-y-4 pr-0.5">
+          <div className="bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-3.5 shadow-xs space-y-3">
             {/* Search Input */}
             <div className="relative">
               <label htmlFor="lecture-topic-search" className="sr-only">
@@ -418,8 +544,8 @@ export const LectureView: React.FC<LectureViewProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter terms (e.g. Kozak, Taq, Trisomy 21, Moore)..."
-                className="w-full rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] px-3.5 py-2 text-[0.875rem] text-[#121216] dark:text-[#FAF7F2] placeholder-[#52505B] dark:placeholder-[#A09EAB] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#8B5CF6]"
+                placeholder="Search terms (Kozak, Taq, FISH)..."
+                className="w-full rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] px-3 py-2 text-[0.8125rem] text-[#121216] dark:text-[#FAF7F2] placeholder-[#52505B] dark:placeholder-[#A09EAB] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#8B5CF6]"
               />
             </div>
 
@@ -430,25 +556,31 @@ export const LectureView: React.FC<LectureViewProps> = ({
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] text-[0.875rem] font-semibold text-[#121216] dark:text-[#FAF7F2]"
               >
-                <span>Topic: {currentTopic.title}</span>
+                <span>Module: {currentTopic.title}</span>
                 <span>{mobileMenuOpen ? '▲' : '▼'}</span>
               </button>
+            </div>
+
+            <div className="hidden lg:block px-1 pt-0.5">
+              <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-[#52505B] dark:text-[#A09EAB]">
+                Course Modules
+              </span>
             </div>
 
             {/* Topic Navigation List */}
             <nav
               aria-label="Lecture topics"
-              className={`${mobileMenuOpen ? 'block' : 'hidden'} lg:block space-y-1.5`}
+              className={`${mobileMenuOpen ? 'block' : 'hidden'} lg:block space-y-1`}
             >
               {filteredTopics.length === 0 ? (
-                <div className="text-[0.875rem] text-[#52505B] dark:text-[#A09EAB] px-2 py-3 space-y-2">
-                  <p>No lecture topics matched "{searchQuery}".</p>
+                <div className="text-[0.8125rem] text-[#52505B] dark:text-[#A09EAB] px-2 py-2.5 space-y-2">
+                  <p>No matches for "{searchQuery}".</p>
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="text-[0.8125rem] font-semibold text-[#7C3AED] dark:text-[#A78BFA] hover:underline"
+                    className="text-[0.75rem] font-semibold text-[#7C3AED] dark:text-[#A78BFA] hover:underline"
                   >
-                    Reset search filter
+                    Reset filter
                   </button>
                 </div>
               ) : (
@@ -465,19 +597,19 @@ export const LectureView: React.FC<LectureViewProps> = ({
                       key={topic.id}
                       type="button"
                       onClick={() => handleSelectTopic(topic.id)}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-lg border transition-all flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6] ${
+                      className={`w-full text-left px-3 py-2 rounded-lg border transition-all flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6] ${
                         active
                           ? 'bg-[#7C3AED]/10 dark:bg-[#8B5CF6]/15 border-[#7C3AED] dark:border-[#8B5CF6] text-[#121216] dark:text-[#FAF7F2] shadow-xs'
                           : 'bg-transparent border-transparent hover:bg-[#FAF7F2] dark:hover:bg-[#1E1E2B] text-[#52505B] dark:text-[#A09EAB] hover:text-[#121216] dark:hover:text-[#FAF7F2]'
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[0.875rem] font-semibold truncate">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[0.8125rem] font-semibold truncate">
                             {topic.title}
                           </span>
                           {matchCount > 0 && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-semibold bg-[#7C3AED]/15 dark:bg-[#8B5CF6]/25 text-[#6D28D9] dark:text-[#DDD6FE]">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.6875rem] font-semibold bg-[#10B981]/15 text-[#047857] dark:bg-[#34D399]/20 dark:text-[#A7F3D0]">
                               {matchCount}
                             </span>
                           )}
@@ -501,10 +633,51 @@ export const LectureView: React.FC<LectureViewProps> = ({
               )}
             </nav>
           </div>
+
+          {/* Live Scroll-Spy "On This Page" Outline (Desktop Sticky) */}
+          <div className="hidden lg:block bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-3.5 shadow-xs space-y-2.5">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-[#52505B] dark:text-[#A09EAB]">
+                On This Page
+              </span>
+              {normalizedQuery && matchingSectionIds.size > 0 && (
+                <span className="text-[0.6875rem] font-semibold text-[#047857] dark:text-[#A7F3D0]">
+                  {matchingSectionIds.size} match{matchingSectionIds.size > 1 ? 'es' : ''}
+                </span>
+              )}
+            </div>
+            <nav aria-label="On This Page" className="space-y-1">
+              {currentLecture.sections.map((section, idx) => {
+                const isActive = activeSectionId === section.id;
+                const isMatch = matchingSectionIds.has(section.id);
+                const cleanTitle = stripSectionNumber(section.title);
+
+                return (
+                  <button
+                    key={section.id}
+                    type="button"
+                    onClick={() => handleJumpToSection(section.id)}
+                    className={`w-full text-left px-2.5 py-2 rounded-r-lg border-l-2 transition-colors flex items-start gap-2 text-[0.8125rem] leading-[1.35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6] ${
+                      isActive
+                        ? 'border-l-[#7C3AED] dark:border-l-[#8B5CF6] bg-[#7C3AED]/[0.08] dark:bg-[#8B5CF6]/[0.14] text-[#5B21B6] dark:text-[#DDD6FE] font-semibold'
+                        : isMatch
+                        ? 'border-l-[#10B981] dark:border-l-[#34D399] bg-[#ECFDF5]/60 dark:bg-[#064E3B]/20 text-[#065F46] dark:text-[#A7F3D0] font-medium hover:bg-[#ECFDF5] dark:hover:bg-[#064E3B]/35'
+                        : 'border-l-transparent text-[#52505B] dark:text-[#A09EAB] hover:text-[#121216] dark:hover:text-[#FAF7F2] hover:bg-[#FAF7F2] dark:hover:bg-[#1E1E2B]'
+                    }`}
+                  >
+                    <span className="shrink-0 font-mono text-[0.75rem] opacity-75">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="line-clamp-2">{cleanTitle}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
         </aside>
 
-        {/* Main Reading Pane */}
-        <article className="lg:col-span-8 bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-6 sm:p-8 shadow-xs space-y-8">
+        {/* Main Reading Canvas */}
+        <article className="lg:col-span-9 bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-6 sm:p-10 shadow-xs space-y-8">
           {/* Search mismatch helper banner */}
           {normalizedQuery &&
             !lectureMatchesQuery(currentLecture, currentTopic.title, normalizedQuery) &&
@@ -528,13 +701,16 @@ export const LectureView: React.FC<LectureViewProps> = ({
               </div>
             )}
 
-          {/* Topic Header & Action Controls */}
+          {/* Topic Header, Reading Stats & Action Controls */}
           <header className="space-y-4 border-b border-[#E7E0D4] dark:border-[#282836] pb-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.75rem] font-semibold bg-[#7C3AED]/10 dark:bg-[#8B5CF6]/15 text-[#7C3AED] dark:text-[#C4B5FD]">
-                  Module {currentIndex + 1} of {TOPICS.length} · {currentLecture.sections.length}{' '}
-                  Sections
+                  Module {currentIndex + 1} of {TOPICS.length}
+                </span>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.75rem] font-medium bg-[#FAF7F2] dark:bg-[#0B0B0F] border border-[#E7E0D4] dark:border-[#282836] text-[#52505B] dark:text-[#A09EAB]">
+                  ~{lectureStats.readMinutes} min read · {lectureStats.sectionCount} sections ·{' '}
+                  {lectureStats.tableCount} tables · {lectureStats.walkthroughCount} walkthroughs
                 </span>
                 {isReviewed && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[0.75rem] font-bold bg-[#FACC15] text-[#121216]">
@@ -565,11 +741,15 @@ export const LectureView: React.FC<LectureViewProps> = ({
               </div>
             </div>
 
-            <h1 className="text-[1.25rem] sm:text-[1.5rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#121216] dark:text-[#FAF7F2]">
+            <h1 className="text-[1.375rem] sm:text-[1.625rem] font-bold leading-[1.22] tracking-[-0.02em] text-[#121216] dark:text-[#FAF7F2]">
               {currentTopic.title}
             </h1>
-            <p className={`max-w-[65ch] ${textSizeClass} leading-[1.65] text-[#52505B] dark:text-[#A09EAB]`}>
-              <RichText text={currentLecture.subtitle} />
+            <p className={`max-w-[65ch] ${bodyTextClass} text-[#2D2C36] dark:text-[#DBD8E3]`}>
+              <RichText
+                text={currentLecture.subtitle}
+                mode="highlighter"
+                searchQuery={normalizedQuery}
+              />
             </p>
             <div className="flex flex-wrap gap-1.5 pt-1">
               {currentLecture.sourceRefs.map((ref) => (
@@ -583,41 +763,55 @@ export const LectureView: React.FC<LectureViewProps> = ({
             </div>
           </header>
 
-          {/* Learning Outcomes Banner */}
+          {/* Collapsible Learning Outcomes Banner */}
           <div className="rounded-xl border border-[#7C3AED]/20 dark:border-[#8B5CF6]/25 bg-[#7C3AED]/[0.04] dark:bg-[#8B5CF6]/[0.08] p-5 space-y-3">
-            <h2 className="text-[0.875rem] font-bold uppercase tracking-wider text-[#6D28D9] dark:text-[#C4B5FD]">
-              Module Learning Objectives
-            </h2>
-            <ul className={`space-y-2 max-w-[65ch] ${textSizeClass} leading-[1.65] text-[#121216] dark:text-[#FAF7F2]/90`}>
-              {currentLecture.learningOutcomes.map((outcome, idx) => (
-                <li key={idx} className="flex items-start gap-2.5">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7C3AED] dark:bg-[#8B5CF6]" />
-                  <span>
-                    <RichText text={outcome} />
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[0.8125rem] font-bold uppercase tracking-wider text-[#6D28D9] dark:text-[#C4B5FD]">
+                Module Learning Objectives ({currentLecture.learningOutcomes.length})
+              </h2>
+              <button
+                type="button"
+                onClick={() => setObjectivesOpen((prev) => !prev)}
+                className="px-2.5 py-1 rounded-md text-[0.75rem] font-semibold border border-[#7C3AED]/25 dark:border-[#8B5CF6]/30 bg-[#FFFFFF] dark:bg-[#15151D] text-[#6D28D9] dark:text-[#C4B5FD] hover:bg-[#FAF7F2] dark:hover:bg-[#1E1E2B] transition-colors"
+              >
+                {objectivesOpen ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            {objectivesOpen && (
+              <ul className={`space-y-2.5 max-w-[65ch] ${bodyTextClass} text-[#1F1F26] dark:text-[#EFECE6]`}>
+                {currentLecture.learningOutcomes.map((outcome, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span className="mt-[0.65rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[#7C3AED] dark:bg-[#8B5CF6]" />
+                    <span>
+                      <RichText
+                        text={outcome}
+                        mode="highlighter"
+                        searchQuery={normalizedQuery}
+                      />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
-          {/* Clickable Sub-Section Mini-Outline ("In This Module") */}
+          {/* Mobile / Tablet Compact Section Jump Pills */}
           <nav
-            aria-label="In This Module"
-            className="rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0F0F15] p-4 space-y-2.5"
+            aria-label="Jump to Section"
+            className="lg:hidden rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0F0F15] p-4 space-y-2.5"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[0.75rem] font-bold uppercase tracking-wider text-[#52505B] dark:text-[#A09EAB]">
-                In This Module — Jump to Section
+                Jump to Section
               </span>
               {normalizedQuery && matchingSectionIds.size > 0 && (
-                <span className="text-[0.75rem] font-semibold text-[#7C3AED] dark:text-[#C4B5FD]">
-                  {matchingSectionIds.size} section match
-                  {matchingSectionIds.size > 1 ? 'es' : ''}
+                <span className="text-[0.75rem] font-semibold text-[#047857] dark:text-[#A7F3D0]">
+                  {matchingSectionIds.size} match{matchingSectionIds.size > 1 ? 'es' : ''}
                 </span>
               )}
             </div>
             <div className="flex flex-wrap gap-2">
-              {currentLecture.sections.map((section) => {
+              {currentLecture.sections.map((section, idx) => {
                 const isMatch = matchingSectionIds.has(section.id);
                 return (
                   <button
@@ -626,11 +820,11 @@ export const LectureView: React.FC<LectureViewProps> = ({
                     onClick={() => handleJumpToSection(section.id)}
                     className={`px-3 py-1.5 rounded-lg text-[0.8125rem] font-medium border transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6] ${
                       isMatch
-                        ? 'bg-[#7C3AED]/15 dark:bg-[#8B5CF6]/25 border-[#7C3AED] dark:border-[#8B5CF6] text-[#5B21B6] dark:text-[#DDD6FE] font-semibold'
+                        ? 'bg-[#10B981]/15 dark:bg-[#34D399]/20 border-[#10B981] dark:border-[#34D399] text-[#065F46] dark:text-[#A7F3D0] font-semibold'
                         : 'bg-[#FFFFFF] dark:bg-[#15151D] border-[#E7E0D4] dark:border-[#282836] text-[#121216] dark:text-[#FAF7F2] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B]'
                     }`}
                   >
-                    {section.title}
+                    {String(idx + 1).padStart(2, '0')} · {stripSectionNumber(section.title)}
                   </button>
                 );
               })}
@@ -638,26 +832,37 @@ export const LectureView: React.FC<LectureViewProps> = ({
           </nav>
 
           {/* Major Zero-Omission Content Sections */}
-          <div className="space-y-8">
+          <div className="space-y-10">
             {currentLecture.sections.map((section, secIdx) => {
               const isMatch = matchingSectionIds.has(section.id);
+              const cleanTitle = stripSectionNumber(section.title);
 
               return (
                 <section
                   key={section.id}
                   id={section.id}
-                  className={`scroll-mt-24 space-y-5 ${
-                    secIdx > 0 ? 'pt-8 border-t border-[#E7E0D4] dark:border-[#282836]' : ''
+                  className={`scroll-mt-24 space-y-6 ${
+                    secIdx > 0 ? 'pt-9 border-t border-[#E7E0D4] dark:border-[#282836]' : ''
                   } ${
                     isMatch
-                      ? 'rounded-xl ring-2 ring-[#7C3AED]/40 dark:ring-[#8B5CF6]/50 p-4 -mx-4 bg-[#7C3AED]/[0.02] dark:bg-[#8B5CF6]/[0.04]'
+                      ? 'rounded-xl ring-2 ring-[#10B981]/45 dark:ring-[#34D399]/45 p-4 -mx-4 bg-[#10B981]/[0.03] dark:bg-[#10B981]/[0.05]'
                       : ''
                   }`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[1.125rem] font-semibold leading-[1.35] tracking-[-0.01em] text-[#121216] dark:text-[#FAF7F2]">
-                      {section.title}
-                    </h2>
+                  {/* Numbered Editorial Section Heading */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md font-mono text-[0.75rem] font-bold bg-[#7C3AED]/10 dark:bg-[#8B5CF6]/20 text-[#6D28D9] dark:text-[#DDD6FE] border border-[#7C3AED]/20 dark:border-[#8B5CF6]/30">
+                        {String(secIdx + 1).padStart(2, '0')}
+                      </span>
+                      <h2 className="text-[1.25rem] font-bold leading-[1.3] tracking-[-0.015em] text-[#121216] dark:text-[#FAF7F2]">
+                        <RichText
+                          text={cleanTitle}
+                          mode="highlighter"
+                          searchQuery={normalizedQuery}
+                        />
+                      </h2>
+                    </div>
                     {section.badge && (
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.75rem] font-semibold bg-[#FAF7F2] dark:bg-[#0B0B0F] border border-[#E7E0D4] dark:border-[#282836] text-[#52505B] dark:text-[#A09EAB]">
                         {section.badge}
@@ -665,70 +870,102 @@ export const LectureView: React.FC<LectureViewProps> = ({
                     )}
                   </div>
 
-                  {/* Detailed Concept Paragraphs (max-w-65ch) */}
+                  {/* Narrative Explanations (max-w-65ch) */}
                   <div className="space-y-4">
                     {section.paragraphs.map((para, pIdx) => (
                       <p
                         key={pIdx}
-                        className={`max-w-[65ch] ${textSizeClass} leading-[1.7] text-[#121216] dark:text-[#FAF7F2]/90`}
+                        className={`max-w-[65ch] ${bodyTextClass} text-[#1F1F26] dark:text-[#EFECE6]`}
                       >
-                        <RichText text={para} />
+                        <RichText
+                          text={para}
+                          mode="highlighter"
+                          searchQuery={normalizedQuery}
+                        />
                       </p>
                     ))}
                   </div>
 
-                  {/* Bold Lead-In Rule Lists (max-w-65ch) */}
+                  {/* Organized Scannable Concept & Rule Cards */}
                   {section.rules && section.rules.length > 0 && (
-                    <ul className="space-y-3 max-w-[65ch]">
-                      {section.rules.map((rule, rIdx) => (
-                        <li
-                          key={rIdx}
-                          className={`flex items-start gap-2.5 ${textSizeClass} leading-[1.7] text-[#121216] dark:text-[#FAF7F2]/90`}
-                        >
-                          <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7C3AED] dark:bg-[#8B5CF6]" />
-                          <div>
-                            <strong className="font-semibold text-[#121216] dark:text-[#FAF7F2]">
-                              {rule.term}:
-                            </strong>{' '}
-                            <span className="text-[#52505B] dark:text-[#D1CFE0]">
-                              <RichText text={rule.detail} />
-                            </span>
+                    <div className="space-y-3">
+                      <p className="text-[0.75rem] font-bold uppercase tracking-wider text-[#6D28D9] dark:text-[#C4B5FD]">
+                        Key Concepts & Rules
+                      </p>
+                      <div className="grid grid-cols-1 gap-3">
+                        {section.rules.map((rule, rIdx) => (
+                          <div
+                            key={rIdx}
+                            className="rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2]/75 dark:bg-[#101017] p-4 sm:p-5 border-l-[3px] border-l-[#7C3AED] dark:border-l-[#8B5CF6] space-y-1.5"
+                          >
+                            <h3 className="text-[0.9375rem] font-semibold leading-[1.4] text-[#121216] dark:text-[#FAF7F2]">
+                              <RichText
+                                text={rule.term}
+                                mode="highlighter"
+                                searchQuery={normalizedQuery}
+                              />
+                            </h3>
+                            <p
+                              className={`max-w-[65ch] ${bodyTextClass} text-[#2D2C36] dark:text-[#DBD8E3]`}
+                            >
+                              <RichText
+                                text={rule.detail}
+                                mode="highlighter"
+                                searchQuery={normalizedQuery}
+                              />
+                            </p>
                           </div>
-                        </li>
-                      ))}
-                    </ul>
+                        ))}
+                      </div>
+                    </div>
                   )}
 
-                  {/* Developer-Grade Annotated Code / Trace Cards */}
+                  {/* Developer-Grade Annotated Worked Walkthroughs */}
                   {section.examples && section.examples.length > 0 && (
-                    <div className="space-y-5">
-                      {section.examples.map((ex) => (
-                        <CodeExampleCard
-                          key={ex.id}
-                          example={ex}
-                          textSizeClass={textSizeClass}
-                        />
-                      ))}
+                    <div className="space-y-3">
+                      <p className="text-[0.75rem] font-bold uppercase tracking-wider text-[#52505B] dark:text-[#A09EAB]">
+                        Worked Walkthrough
+                      </p>
+                      <div className="space-y-5">
+                        {section.examples.map((ex) => (
+                          <CodeExampleCard
+                            key={ex.id}
+                            example={ex}
+                            bodyTextClass={bodyTextClass}
+                            searchQuery={normalizedQuery}
+                          />
+                        ))}
+                      </div>
                     </div>
                   )}
 
-                  {/* Full Comparison & Reference Tables */}
+                  {/* Quick Reference Comparison Tables */}
                   {section.tables && section.tables.length > 0 && (
-                    <div className="space-y-5">
-                      {section.tables.map((table) => (
-                        <ComparisonTableCard key={table.id} table={table} />
-                      ))}
+                    <div className="space-y-3">
+                      <p className="text-[0.75rem] font-bold uppercase tracking-wider text-[#52505B] dark:text-[#A09EAB]">
+                        Quick Reference Table
+                      </p>
+                      <div className="space-y-5">
+                        {section.tables.map((table) => (
+                          <ComparisonTableCard
+                            key={table.id}
+                            table={table}
+                            searchQuery={normalizedQuery}
+                          />
+                        ))}
+                      </div>
                     </div>
                   )}
 
-                  {/* High-Signal Callouts: Exam Traps & Key Rules of Thumb */}
+                  {/* High-Signal Callouts: Exam Traps (Pink) & Key Rules of Thumb (Yellow) */}
                   {section.callouts && section.callouts.length > 0 && (
                     <div className="space-y-4">
                       {section.callouts.map((callout) => (
                         <CalloutCard
                           key={callout.id}
                           callout={callout}
-                          textSizeClass={textSizeClass}
+                          bodyTextClass={bodyTextClass}
+                          searchQuery={normalizedQuery}
                         />
                       ))}
                     </div>
@@ -756,7 +993,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
                   onClick={() => onToggleReviewed(selectedTopicId)}
                   className={`px-3.5 py-2 rounded-lg text-[0.875rem] font-semibold border transition-colors ${
                     isReviewed
-                      ? 'bg-[#FACC15] border-[#FACC15] text-[#121216]'
+                      ? 'bg-[#FACC15] border-[#FACC15] text-[#121216] hover:bg-[#EAB308] dark:hover:bg-[#EAB308]'
                       : 'bg-[#FFFFFF] dark:bg-[#15151D] border-[#E7E0D4] dark:border-[#282836] text-[#121216] dark:text-[#FAF7F2] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B]'
                   }`}
                 >
