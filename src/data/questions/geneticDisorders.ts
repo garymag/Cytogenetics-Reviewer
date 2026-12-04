@@ -9,12 +9,12 @@ export const GENETIC_DISORDERS_QUESTIONS: Question[] = [
     prompt:
       'In an autosomal recessive disorder, when both parents are unaffected carriers (Aa × Aa), what are the expected probabilities for each pregnancy?',
     options: [
-      '50% affected (aa) and 50% unaffected (AA)',
-      '25% affected (aa), 50% carrier (Aa), and 25% neither altered copy (AA)',
-      '75% affected and 25% carrier',
-      '100% carrier (Aa) with no affected children',
+      '50% affected (aa), 25% carrier (Aa), and 25% non-carrier (AA)',
+      '75% affected (aa), 25% carrier (Aa), and 0% non-carrier (AA)',
+      '0% affected (aa), 100% carrier (Aa), and 0% non-carrier (AA)',
+      '25% affected (aa), 50% carrier (Aa), and 25% non-carrier (AA)',
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation:
       'In an Aa × Aa carrier cross, each pregnancy has a 25% chance of an affected child (aa), a 50% chance of an unaffected carrier child (Aa), and a 25% chance of inheriting neither altered copy (AA).',
     reference: 'Student Reading Material, Section 5 (Autosomal Recessive)',
@@ -26,10 +26,10 @@ export const GENETIC_DISORDERS_QUESTIONS: Question[] = [
     prompt:
       'Which single-gene disorder is correctly paired with its associated gene and main lecture-described effect?',
     options: [
-      'Cystic fibrosis — CFTR — thick, sticky mucus',
-      'Hemophilia A — DMD — progressive muscle weakness',
-      'Phenylketonuria (PKU) — FGFR3 — disproportionate short stature',
-      'Huntington disease — F8 — deficiency of clotting factor VIII',
+      'Cystic fibrosis — CFTR — thick, sticky mucus in airways',
+      'Hemophilia A — DMD — progressive skeletal muscle wasting',
+      'Phenylketonuria (PKU) — FGFR3 — short stature in limbs',
+      'Huntington disease — F8 — clotting factor VIII deficit',
     ],
     correctIndex: 0,
     explanation:
@@ -44,11 +44,11 @@ export const GENETIC_DISORDERS_QUESTIONS: Question[] = [
       'Which pairing correctly matches a chromosomal disorder with its karyotype or numerical abnormality?',
     options: [
       'Edwards syndrome — Trisomy 13',
-      'Patau syndrome — Trisomy 18',
       'Klinefelter syndrome — 47,XXY',
-      'Down syndrome — 45,X',
+      'Patau syndrome — Trisomy 18',
+      'Down syndrome — Monosomy 45,X',
     ],
-    correctIndex: 2,
+    correctIndex: 1,
     explanation:
       'Klinefelter syndrome is 47,XXY (additional X chromosome in a male karyotype). Down syndrome is Trisomy 21, Edwards syndrome is Trisomy 18, Patau syndrome is Trisomy 13, and Turner syndrome is 45,X.',
     reference: 'Student Reading Material, Section 7 & Advance Reading Material, p. 6',
@@ -59,7 +59,12 @@ export const GENETIC_DISORDERS_QUESTIONS: Question[] = [
     type: 'mcq',
     prompt:
       'Which structural chromosome abnormality occurs when a chromosome segment breaks, reverses its orientation, and reinserts into the chromosome?',
-    options: ['Deletion', 'Duplication', 'Inversion', 'Translocation'],
+    options: [
+      'Segment deletion',
+      'Segment duplication',
+      'Segment inversion',
+      'Segment translocation',
+    ],
     correctIndex: 2,
     explanation:
       'An inversion occurs when a chromosome segment breaks, reverses orientation, and reinserts. Deletion is segment loss, duplication is repetition, and translocation moves a segment to another chromosome or location.',
@@ -72,12 +77,12 @@ export const GENETIC_DISORDERS_QUESTIONS: Question[] = [
     prompt:
       'How do penetrance and expressivity differ in medical genetics?',
     options: [
-      'Penetrance is the observable trait, while expressivity is the specific DNA alleles carried',
-      'Penetrance is the proportion of individuals with a genotype who show the phenotype, while expressivity is the degree or range to which the phenotype is expressed',
-      'Penetrance applies only to chromosomal disorders, while expressivity applies only to multifactorial disorders',
-      'Penetrance measures environmental exposure, while expressivity measures gene mutation rate',
+      'Penetrance is the proportion showing a trait, while expressivity is the range of trait severity',
+      'Penetrance is the observable phenotype, while expressivity is the specific DNA alleles inherited',
+      'Penetrance describes structural breaks, while expressivity describes numerical trisomy severity',
+      'Penetrance tracks environmental triggers, while expressivity measures gene mutation frequency',
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation:
       'Penetrance refers to the proportion of individuals with a particular genotype who exhibit the associated phenotype, whereas expressivity refers to the degree or severity range to which a phenotype is expressed.',
     reference: 'Student Reading Material, Section 10',

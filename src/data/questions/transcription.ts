@@ -26,12 +26,12 @@ export const TRANSCRIPTION_QUESTIONS: Question[] = [
     prompt:
       'Which statement best describes the function of the 5′ cap added to eukaryotic pre-mRNA?',
     options: [
-      'It removes non-coding introns and joins coding exons together',
-      'It protects mRNA from enzymatic breakdown, aids nuclear export, and helps ribosome recognition',
-      'It adds a long sequence of adenine nucleotides to the 3′ end after cleavage',
+      'It removes non-coding introns and joins coding exons before export',
+      'It adds a long adenine nucleotide tail to the 3′ end after cleavage',
       'It terminates transcription downstream of the polyadenylation signal',
+      'It shields mRNA from enzymes, aids export, and helps ribosome binding',
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation:
       'The 5′ cap (7-methylguanosine, m7G) protects mRNA from degradation by enzymes, assists export from the nucleus, and helps the ribosome recognize and attach to mRNA during translation.',
     reference: 'Transcription & Translation, Slide 11 (Structure of eukaryotic mRNA)',
@@ -43,12 +43,12 @@ export const TRANSCRIPTION_QUESTIONS: Question[] = [
     prompt:
       'How does alternative splicing increase protein diversity in eukaryotic cells?',
     options: [
-      'By switching the DNA template strand from antisense to sense during elongation',
-      'By allowing one gene to produce different mRNA and protein isoforms',
-      'By replacing thymine with uracil after the mRNA exits the nuclear pore',
-      'By adding multiple 7-methylguanosine caps at internal exons',
+      'By switching the DNA template strand from antisense to sense mid-gene',
+      'By replacing thymine with uracil after mRNA exits the nuclear pore',
+      'By allowing one gene to produce distinct mRNA and protein isoforms',
+      'By attaching multiple 7-methylguanosine caps at internal exon sites',
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation:
       'Alternative splicing selectively joins different combinations of exons from a single pre-mRNA transcript, enabling one gene to generate distinct mRNA and protein isoforms.',
     reference: 'Transcription & Translation, Slide 12 (Introns, Exons, and Splicing)',
@@ -60,12 +60,12 @@ export const TRANSCRIPTION_QUESTIONS: Question[] = [
     prompt:
       'Which comparison accurately contrasts transcription in prokaryotes versus eukaryotes?',
     options: [
-      'Prokaryotic transcription occurs in the nucleus, whereas eukaryotic transcription occurs in the cytoplasm',
-      'Prokaryotes use multiple nuclear RNA polymerases, whereas eukaryotes use a single RNA polymerase',
-      'Prokaryotic transcription and translation can be coupled, whereas eukaryotic transcription occurs in the nucleus and pre-mRNA undergoes capping, splicing, and polyadenylation',
-      'Eukaryotic pre-mRNA is translated immediately without leaving the nucleus',
+      'Prokaryotes transcribe inside a nucleus, whereas eukaryotes transcribe and translate directly in cytoplasm',
+      'Prokaryotes can couple transcription and translation, whereas eukaryotes process pre-mRNA in the nucleus',
+      'Prokaryotes use multiple nuclear polymerases, whereas eukaryotes rely on a single cytoplasmic polymerase',
+      'Prokaryotes splice out introns after export, whereas eukaryotes translate nascent pre-mRNA inside the nucleus',
     ],
-    correctIndex: 2,
+    correctIndex: 1,
     explanation:
       'Prokaryotes lack a nucleus so transcription and translation occur in the cytoplasm and can be coupled; eukaryotes transcribe in the nucleus using multiple nuclear RNA polymerases and process pre-mRNA (capping, splicing, polyadenylation) before export.',
     reference: 'Transcription & Translation, Slide 14 (Transcription in Prokaryotes vs Eukaryotes)',
@@ -78,11 +78,11 @@ export const TRANSCRIPTION_QUESTIONS: Question[] = [
       'Given the template DNA strand 3′–TAC GGA CTT ACT–5′, what is the complementary mRNA sequence in the 5′ → 3′ direction?',
     options: [
       '5′–ATG CCT GAA TGA–3′',
-      '5′–AUG CCU GAA UGA–3′',
       '5′–UAC GGA CUU ACU–3′',
       '5′–AGU AAG UCC GUA–3′',
+      '5′–AUG CCU GAA UGA–3′',
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation:
       'Using complementary base pairing (DNA A→U, T→A, C→G, G→C) from the 3′→5′ template TAC GGA CTT ACT yields 5′–AUG CCU GAA UGA–3′.',
     reference: 'Transcription & Translation, Guided Practice 1 (Slide 15)',

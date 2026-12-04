@@ -26,12 +26,12 @@ export const DNA_TECHNOLOGY_QUESTIONS: Question[] = [
     prompt:
       'Why do DNA fragments migrate toward the positive electrode and separate by size during gel electrophoresis?',
     options: [
-      'DNA carries a positive charge from nitrogenous bases, and larger fragments move faster',
-      'DNA carries a negative charge from its phosphate backbone, moves toward the positive electrode, and smaller fragments generally move faster and travel farther',
-      'DNA is electrically neutral and moves only by capillary osmosis, with larger fragments traveling farthest',
-      'DNA binds negatively charged stains before loading, pulling larger fragments toward the cathode',
+      'Nitrogenous bases carry positive charge, and larger fragments migrate faster through gel',
+      'DNA is electrically neutral, and capillary osmosis pulls larger fragments farther down',
+      'Negatively charged loading dyes bind DNA first, pulling larger fragments toward the cathode',
+      'Phosphate groups give DNA negative charge, and smaller fragments move faster to anode',
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation:
       'Because its phosphate backbone gives DNA a negative electrical charge, DNA migrates toward the positive electrode (anode); smaller fragments encounter less resistance and travel farther through the gel.',
     reference: 'DNA Technology & Gene Therapy, Slide 12; Advance Reading Material, p. 9',
@@ -43,12 +43,12 @@ export const DNA_TECHNOLOGY_QUESTIONS: Question[] = [
     prompt:
       'A clinician suspects a single-nucleotide substitution or small insertion/deletion within a specific gene. According to the lecture’s method selection table, which laboratory method directly reads nucleotide order to answer this question?',
     options: [
-      'Karyotyping',
-      'Gel electrophoresis',
-      'DNA sequencing',
-      'Restriction fragment analysis alone',
+      'Direct DNA sequencing',
+      'Metaphase karyotyping',
+      'Agarose electrophoresis',
+      'Restriction digestion',
     ],
-    correctIndex: 2,
+    correctIndex: 0,
     explanation:
       'DNA sequencing determines the exact nucleotide order (A, T, C, G) in the analyzed region and reveals sequence-level variants such as single-nucleotide substitutions and small insertions/deletions.',
     reference: 'DNA Technology & Gene Therapy, Slides 13 & 16; Student Reading Material, Section 11',
@@ -60,12 +60,12 @@ export const DNA_TECHNOLOGY_QUESTIONS: Question[] = [
     prompt:
       'Which statement describes a key limitation of Fluorescence In Situ Hybridization (FISH)?',
     options: [
-      'It can only detect whole-chromosome trisomies and cannot detect translocations',
-      'It evaluates only the DNA regions targeted by the fluorescent probes, so abnormalities outside the probe target may be missed',
-      'It requires amplifying DNA with Taq polymerase before visualization',
-      'It determines the exact base-by-base nucleotide order across the entire genome',
+      'It detects whole-chromosome trisomies while missing balanced structural translocations',
+      'It requires thermal amplification with Taq polymerase before probe signal visualization',
+      'It evaluates probe-targeted regions, so abnormalities outside targets may be missed',
+      'It reads base-by-base nucleotide order across exons and introns of the whole genome',
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation:
       'FISH acts like a "molecular highlighter" using fluorescently labeled DNA probes for specific target sequences; therefore, abnormalities outside the probe-targeted region may be missed.',
     reference: 'DNA Technology & Gene Therapy, Slide 15 & Student Reading Material, Section 11',
@@ -77,10 +77,10 @@ export const DNA_TECHNOLOGY_QUESTIONS: Question[] = [
     prompt:
       'Which set of practices reflects the medical technologist’s role in ensuring reliable molecular test results?',
     options: [
-      'Skipping negative controls when starting DNA is abundant and reporting unvalidated assays immediately',
-      'Verifying patient/specimen ID, assessing specimen suitability, using positive/negative/internal controls, preventing contamination, and recognizing method limitations',
-      'Using a single universal method for every genetic abnormality to standardize turnaround time',
-      'Interpreting sequencing results without clinical history or documentation',
+      'Skipping negative controls with abundant DNA and releasing unvalidated assay results',
+      'Verifying specimen ID, running assay controls, and recognizing method limitations',
+      'Running one universal assay for all genetic variants to standardize turnaround times',
+      'Reporting raw sequencing traces directly without clinical correlation or record logs',
     ],
     correctIndex: 1,
     explanation:

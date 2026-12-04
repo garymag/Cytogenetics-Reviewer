@@ -9,12 +9,12 @@ export const TRANSLATION_QUESTIONS: Question[] = [
     prompt:
       'In the standard genetic code, how are the 64 possible three-nucleotide mRNA codons distributed?',
     options: [
-      '60 specify amino acids and 4 serve as stop codons',
-      '61 specify amino acids and 3 serve as stop codons (UAA, UAG, UGA)',
-      '62 specify amino acids and 2 serve as start codons',
-      '64 specify amino acids, with AUG acting as both start and stop',
+      '60 codons specify amino acids and 4 codons signal stop',
+      '62 codons specify amino acids and 2 codons signal start',
+      '61 codons specify amino acids and 3 codons signal stop',
+      '64 codons specify amino acids with AUG acting as both',
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation:
       'There are 64 possible codons: 61 specify amino acids and 3 (UAA, UAG, and UGA) are stop codons. The code is degenerate because multiple codons can specify the same amino acid.',
     reference: 'Transcription & Translation, Slide 19 & Advance Reading Material, p. 4',
@@ -26,12 +26,12 @@ export const TRANSLATION_QUESTIONS: Question[] = [
     prompt:
       'Which matching correctly describes the three functional tRNA binding sites of a ribosome?',
     options: [
+      'A site: incoming aminoacyl-tRNA; P site: growing peptide chain; E site: exiting uncharged tRNA',
       'A site: exiting uncharged tRNA; P site: incoming aminoacyl-tRNA; E site: growing peptide chain',
-      'A site: incoming aminoacyl-tRNA; P site: tRNA holding the growing peptide chain; E site: exiting uncharged tRNA',
       'A site: mRNA 5′ cap binding; P site: poly-A tail binding; E site: release factor synthesis',
-      'A site: peptide bond hydrolysis; P site: DNA template reading; E site: aminoacyl-tRNA entry',
+      'A site: peptide bond hydrolysis; P site: DNA template reading; E site: incoming aminoacyl-tRNA',
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation:
       'In the ribosome, the A (aminoacyl) site receives incoming aminoacyl-tRNA, the P (peptidyl) site holds the tRNA attached to the growing polypeptide chain, and the E (exit) site releases empty/uncharged tRNA.',
     reference: 'Transcription & Translation, Slides 21 & 34',
@@ -43,12 +43,12 @@ export const TRANSLATION_QUESTIONS: Question[] = [
     prompt:
       'During eukaryotic translation initiation, where does the initiator tRNA carrying methionine pair with the AUG start codon?',
     options: [
-      'In the A site after the large subunit binds first',
-      'In the P site after the small subunit scans from the 5′ cap to AUG in a Kozak context',
-      'In the E site prior to mRNA nuclear export',
-      'Directly on the rough ER membrane without a small ribosomal subunit',
+      'In the A site right after the large ribosomal subunit binds the 5′ cap',
+      'In the E site before mature mRNA passes through nuclear pores',
+      'Directly on the rough ER membrane without small subunit scanning',
+      'In the P site after the small subunit scans from the 5′ cap to AUG',
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation:
       'In eukaryotes, the small ribosomal subunit with initiation factors recognizes the 5′ cap and scans to an AUG start codon in a Kozak context; the initiator tRNA carrying methionine pairs with AUG in the P site before the large subunit joins.',
     reference: 'Transcription & Translation, Slide 22 (Translation Initiation)',
@@ -61,11 +61,11 @@ export const TRANSLATION_QUESTIONS: Question[] = [
       'Which type of DNA variant alters the amino acid sequence of a protein by changing one encoded amino acid to another (as seen in sickle cell disease)?',
     options: [
       'Synonymous variant',
-      'Nonsense variant',
       'Missense variant',
+      'Nonsense variant',
       'Promoter variant',
     ],
-    correctIndex: 2,
+    correctIndex: 1,
     explanation:
       'Missense variants change an encoded amino acid (in sickle cell disease, an HBB missense variant changes beta-globin amino acid 6 from glutamic acid to valine, forming HbS). Synonymous variants do not change the amino acid, and nonsense variants create premature stop codons.',
     reference: 'Transcription & Translation, Slides 27 & 29',
@@ -77,12 +77,12 @@ export const TRANSLATION_QUESTIONS: Question[] = [
     prompt:
       'Which clinical mechanism explains beta-thalassemia as described in the lecture?',
     options: [
-      'An HBB missense variant turns glutamic acid into valine, causing HbS polymerization when deoxygenated',
-      'HBB gene variants reduce or abolish beta-globin production, causing globin-chain imbalance and ineffective erythropoiesis',
-      'Deletion of chromosome 21 prevents alpha-globin mRNA from leaving the nucleus',
-      'Nondisjunction during meiosis creates an extra copy of the CFTR gene',
+      'An HBB missense variant swaps glutamic acid for valine, causing HbS polymers under low oxygen',
+      'A chromosome 21 deletion blocks alpha-globin mRNA export from the nucleus into the cytoplasm',
+      'HBB variants reduce beta-globin production, causing globin imbalance and poor erythropoiesis',
+      'Meiotic nondisjunction creates an extra CFTR copy, thickening mucus inside marrow sinusoids',
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation:
       'Beta-thalassemia commonly results from HBB variants affecting transcription, RNA splicing, mRNA stability, or translation that reduce or abolish beta-globin production, leading to globin-chain imbalance and ineffective erythropoiesis.',
     reference: 'Transcription & Translation, Slide 28 (Clinical Connection: Beta-Thalassemia)',

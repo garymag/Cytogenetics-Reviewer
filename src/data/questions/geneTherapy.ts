@@ -9,12 +9,12 @@ export const GENE_THERAPY_QUESTIONS: Question[] = [
     prompt:
       'Which matching correctly describes the three broad gene-therapy strategies presented in the lecture?',
     options: [
-      'Gene addition: blocks a harmful gene; Gene editing: introduces a working copy; Gene silencing: alters DNA with CRISPR-Cas',
-      'Gene addition: supplies a functional copy for a defective/missing gene; Gene editing: modifies a specific DNA sequence (e.g., CRISPR-Cas); Gene silencing: reduces or blocks expression of a harmful/abnormal gene',
-      'Gene addition: uses only electroporation; Gene editing: uses only AAV; Gene silencing: applies only to germline embryos',
-      'All three strategies are interchangeable for every single-gene and chromosomal disorder',
+      'Gene addition supplies a working copy; gene editing alters DNA sequence; gene silencing blocks a harmful gene',
+      'Gene addition blocks a harmful gene; gene editing inserts a full plasmid; gene silencing edits CRISPR targets',
+      'Gene addition uses electroporation; gene editing uses viral AAV capsids; gene silencing modifies embryo DNA',
+      'Gene addition duplicates chromosomes; gene editing degrades mRNA transcripts; gene silencing adds exons back',
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation:
       'Gene addition supplies a working gene copy, gene editing modifies an existing DNA sequence (e.g., via CRISPR-Cas systems), and gene silencing reduces or blocks an unwanted/harmful gene expression. They are not interchangeable.',
     reference: 'DNA Technology & Gene Therapy, Slide 21',
@@ -26,12 +26,12 @@ export const GENE_THERAPY_QUESTIONS: Question[] = [
     prompt:
       'Which option lists ONLY viral vectors used to deliver genetic material in gene therapy?',
     options: [
-      'Adeno-associated virus (AAV), lentiviral vectors, and adenoviral vectors',
-      'Lipid nanoparticles, electroporation, and plasmids',
-      'AAV, lipid nanoparticles, and chemical delivery systems',
-      'Electroporation, lentiviral vectors, and CRISPR-Cas9',
+      'Lipid nanoparticles, electroporation, and plasmid DNA',
+      'AAV vectors, lipid nanoparticles, and chemical carriers',
+      'AAV vectors, lentiviral vectors, and adenoviral vectors',
+      'Electroporation, lentiviral vectors, and CRISPR-Cas9 RNA',
     ],
-    correctIndex: 0,
+    correctIndex: 2,
     explanation:
       'Viral vectors include adeno-associated virus (AAV), lentiviral vectors, and adenoviral vectors because viruses naturally enter cells. Lipid nanoparticles, chemical delivery systems, and physical methods like electroporation are non-viral delivery approaches.',
     reference: 'DNA Technology & Gene Therapy, Slide 23 & Advance Reading Material, p. 11',
@@ -43,12 +43,12 @@ export const GENE_THERAPY_QUESTIONS: Question[] = [
     prompt:
       'How does somatic gene therapy differ from germline gene therapy?',
     options: [
-      'Somatic targets reproductive cells and is heritable; germline targets body cells and affects only the treated individual',
-      'Somatic targets body cells, affects only the treated individual, is not normally passed to offspring, and is used in approved treatments; germline targets reproductive cells/early embryos, is potentially heritable, and is not an established clinical treatment in humans',
-      'Both somatic and germline therapies are routinely approved clinical treatments in humans',
-      'Germline therapy uses only non-viral vectors, while somatic therapy uses only viral vectors',
+      'Somatic targets gametes and is heritable; germline targets body cells and affects one treated patient',
+      'Somatic uses non-viral delivery vectors; germline uses viral vectors across routine clinical hospital care',
+      'Somatic and germline therapies are both established standard treatments for inherited blood disorders',
+      'Somatic targets body cells in one patient; germline targets reproductive cells and may be heritable',
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation:
       'Somatic gene therapy targets body cells of the treated individual (non-heritable) and includes approved treatments for selected conditions. Germline gene therapy targets reproductive cells or early embryos, could affect future generations, raises major ethical questions, and is not an established clinical treatment in humans.',
     reference: 'DNA Technology & Gene Therapy, Slide 24; Advance Reading Material, p. 11',
@@ -60,10 +60,10 @@ export const GENE_THERAPY_QUESTIONS: Question[] = [
     prompt:
       'Which set of conditions is cited in the lecture as diseases in which gene therapy is used or investigated, alongside key challenges?',
     options: [
-      'Trisomy 21 and Turner syndrome; main challenge is lack of restriction enzymes',
-      'Spinal muscular atrophy (SMA), certain inherited retinal disorders, hemophilia, sickle cell disease, and beta-thalassemia; challenges include high cost, immune reactions, delivery difficulty, unintended genetic changes, and need for long-term safety monitoring',
-      'Type 2 diabetes and hypertension only; challenges include inability to stain metaphase chromosomes',
-      'Albinism and PKU only; there are no safety or access limitations',
+      'Trisomy 21 and Turner syndrome; challenges include missing restriction enzymes and low Taq yield',
+      'SMA, sickle cell disease, and hemophilia; challenges include high cost, immunity, and delivery',
+      'Type 2 diabetes and hypertension; challenges include poor metaphase spreads and stain fading',
+      'Albinism and PKU; challenges include rapid plasmid loss and non-heritable somatic cell division',
     ],
     correctIndex: 1,
     explanation:
@@ -77,10 +77,10 @@ export const GENE_THERAPY_QUESTIONS: Question[] = [
     prompt:
       'In the spider-goat example (prompted by Lisa Jean Moore’s Our Transgenic Future, 2022), how is the biomaterial produced and what must still be evaluated?',
     options: [
-      'Goats spin spider webs from salivary glands, which proves the modification is completely safe',
-      'A spider gene combined with mammary regulatory DNA directs spider-silk protein secretion into goat milk for recovery and purification; genetic stability, animal health/welfare, environmental risks, and fair access must still be assessed',
-      'Spider DNA is injected into adult goat milk after milking so no transgenic animal is created',
-      'The goat’s somatic muscle cells convert milk lactose into insulin',
+      'Goats spin spider webs from salivary glands, proving the genetic modification needs no safety review',
+      'Mammary cells secrete silk protein into milk, while welfare, stability, and access still need review',
+      'Spider DNA is mixed into collected goat milk afterward, avoiding any transgenic embryo modification',
+      'Goat skeletal muscle cells convert milk lactose into insulin, requiring standard pasteurization checks',
     ],
     correctIndex: 1,
     explanation:
