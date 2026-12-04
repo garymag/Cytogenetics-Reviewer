@@ -28,30 +28,30 @@ export function TrueFalseInput({
         const isCorrectChoice = choice.value === question.correctAnswer;
 
         let containerClass =
-          'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#4F46E5]/60 hover:bg-indigo-50/40 dark:border-[#334155] dark:bg-[#0F172A]/40 dark:text-[#F8FAFC] dark:hover:border-[#6366F1]/70 dark:hover:bg-indigo-500/10';
+          'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:border-[#7C3AED]/60 hover:bg-[#7C3AED]/[0.05] dark:border-[#282836] dark:bg-[#0B0B0F]/50 dark:text-[#FAF7F2] dark:hover:border-[#8B5CF6]/70 dark:hover:bg-[#8B5CF6]/10';
         let badgeClass =
-          'border-[#E2E8F0] bg-slate-100 text-[#475569] group-hover:border-[#4F46E5]/40 group-hover:text-[#4F46E5] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#94A3B8] dark:group-hover:border-[#6366F1]/50 dark:group-hover:text-indigo-300';
+          'border-[#E7E0D4] bg-[#F2ECE1] text-[#52505B] group-hover:border-[#7C3AED]/40 group-hover:text-[#7C3AED] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#A09EAB] dark:group-hover:border-[#8B5CF6]/50 dark:group-hover:text-[#C4B5FD]';
 
         if (showValidation) {
           if (isCorrectChoice) {
             containerClass =
-              'border-[#10B981] bg-emerald-500/10 text-emerald-950 ring-1 ring-[#10B981] dark:bg-emerald-500/15 dark:text-emerald-100';
+              'border-[#10B981] bg-[#10B981]/10 text-emerald-950 ring-1 ring-[#10B981] dark:bg-[#10B981]/15 dark:text-emerald-100';
             badgeClass = 'border-[#10B981] bg-[#10B981] text-white';
           } else if (isSelected && !isCorrectChoice) {
             containerClass =
-              'border-[#F43F5E] bg-rose-500/10 text-rose-950 ring-1 ring-[#F43F5E] dark:bg-rose-500/15 dark:text-rose-100';
-            badgeClass = 'border-[#F43F5E] bg-[#F43F5E] text-white';
+              'border-[#EF4444] bg-[#EF4444]/10 text-red-950 ring-1 ring-[#EF4444] dark:bg-[#EF4444]/15 dark:text-red-100';
+            badgeClass = 'border-[#EF4444] bg-[#EF4444] text-white';
           } else {
             containerClass =
-              'border-[#E2E8F0] bg-[#F8FAFC]/70 text-[#475569] dark:border-[#334155]/70 dark:bg-[#0F172A]/25 dark:text-[#94A3B8]';
+              'border-[#E7E0D4] bg-[#FAF7F2]/70 text-[#52505B] dark:border-[#282836]/70 dark:bg-[#0B0B0F]/25 dark:text-[#A09EAB]';
             badgeClass =
-              'border-[#E2E8F0] bg-slate-100 text-[#475569] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#94A3B8]';
+              'border-[#E7E0D4] bg-[#F2ECE1] text-[#52505B] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#A09EAB]';
           }
         } else if (isSelected) {
           containerClass =
-            'border-[#4F46E5] bg-indigo-50/70 text-[#0F172A] ring-1 ring-[#4F46E5] dark:border-[#6366F1] dark:bg-indigo-500/15 dark:text-[#F8FAFC] dark:ring-[#6366F1]';
+            'border-[#7C3AED] bg-[rgba(124,58,237,0.10)] text-[#121216] ring-1 ring-[#7C3AED] dark:border-[#8B5CF6] dark:bg-[#8B5CF6]/15 dark:text-[#FAF7F2] dark:ring-[#8B5CF6]';
           badgeClass =
-            'border-[#4F46E5] bg-[#4F46E5] text-white dark:border-[#6366F1] dark:bg-[#6366F1]';
+            'border-[#7C3AED] bg-[#7C3AED] text-white dark:border-[#8B5CF6] dark:bg-[#8B5CF6]';
         }
 
         return (
@@ -62,13 +62,13 @@ export function TrueFalseInput({
             aria-checked={isSelected}
             disabled={disabled}
             onClick={() => onSelect(choice.value)}
-            className={`group flex items-center justify-between rounded-xl border px-4 py-4 text-left transition-all ${containerClass} ${
+            className={`group flex items-center justify-between rounded-xl border px-4 py-4 text-left transition-all duration-200 ${containerClass} ${
               disabled ? 'cursor-default' : ''
             }`}
           >
             <div className="flex items-center gap-3">
               <span
-                className={`flex h-8 w-8 items-center justify-center rounded-lg border font-mono text-xs font-semibold tracking-[0.04em] transition-colors ${badgeClass}`}
+                className={`flex h-8 w-8 items-center justify-center rounded-lg border font-mono text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${badgeClass}`}
               >
                 {choice.shortcut}
               </span>
@@ -81,7 +81,7 @@ export function TrueFalseInput({
               <Check className="h-5 w-5 text-[#10B981]" aria-label="Correct answer" />
             )}
             {showValidation && isSelected && !isCorrectChoice && (
-              <X className="h-5 w-5 text-[#F43F5E]" aria-label="Incorrect selection" />
+              <X className="h-5 w-5 text-[#EF4444]" aria-label="Incorrect selection" />
             )}
           </button>
         );

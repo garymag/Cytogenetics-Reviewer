@@ -20,6 +20,7 @@ interface PracticeViewProps {
   progress: Record<string, QuestionProgress>;
   weakCount: number;
   masteredCount: number;
+  currentStreak: number;
   onRecordAnswer: (questionId: string, isCorrect: boolean) => void;
   onToggleMastered: (questionId: string) => void;
   isKeyboardActive: boolean;
@@ -31,6 +32,7 @@ export function PracticeView({
   progress,
   weakCount,
   masteredCount,
+  currentStreak,
   onRecordAnswer,
   onToggleMastered,
   isKeyboardActive,
@@ -172,14 +174,14 @@ export function PracticeView({
       />
 
       {deck.length === 0 ? (
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-xs sm:p-12 dark:border-[#334155] dark:bg-[#1E293B]">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-300">
+        <div className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-8 text-center shadow-xs transition-colors duration-200 sm:p-12 dark:border-[#282836] dark:bg-[#15151D]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[rgba(124,58,237,0.10)] text-[#7C3AED] dark:bg-[#8B5CF6]/15 dark:text-[#C4B5FD]">
             <Sparkles className="h-6 w-6" />
           </div>
-          <h3 className="mt-4 text-[1.25rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#0F172A] sm:text-[1.5rem] dark:text-[#F8FAFC]">
+          <h3 className="mt-4 text-[1.25rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#121216] sm:text-[1.5rem] dark:text-[#FAF7F2]">
             No items match your current filters
           </h3>
-          <p className="mx-auto mt-1.5 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] text-[#475569] dark:text-[#94A3B8]">
+          <p className="mx-auto mt-1.5 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] text-[#52505B] dark:text-[#A09EAB]">
             {filter.status === 'missed'
               ? 'You have no weak or missed items matching this selection right now. Great work!'
               : 'Try broadening your topic, format, or mastery focus filters to view questions.'}
@@ -194,7 +196,7 @@ export function PracticeView({
                 status: 'all',
               })
             }
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-4 py-2.5 text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Show All 90 Questions</span>
@@ -203,7 +205,7 @@ export function PracticeView({
       ) : (
         <div className="space-y-4">
           {/* Progress Strip */}
-          <div className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 shadow-xs dark:border-[#334155] dark:bg-[#1E293B]">
+          <div className="rounded-xl border border-[#E7E0D4] bg-[#FFFFFF] px-4 py-3.5 shadow-xs transition-colors duration-200 dark:border-[#282836] dark:bg-[#15151D]">
             <MomentumProgressBar
               percentage={deckPct}
               label={`Question ${safeIndex + 1} of ${deck.length} (${deckPct}%)`}
@@ -233,17 +235,18 @@ export function PracticeView({
               question={currentQuestion}
               isCorrect={isCurrentCorrect}
               isMastered={Boolean(progress[currentQuestion.id]?.mastered)}
+              currentStreak={currentStreak}
               onToggleMastered={() => onToggleMastered(currentQuestion.id)}
             />
           )}
 
           {/* Action & Navigation Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#334155] dark:bg-[#1E293B]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 dark:border-[#282836] dark:bg-[#15151D]">
             <button
               type="button"
               onClick={goPrev}
               disabled={safeIndex === 0}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2.5 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#07070A]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Previous</span>
@@ -255,7 +258,7 @@ export function PracticeView({
                   type="button"
                   onClick={() => submitCurrentAnswer()}
                   disabled={!isAnswerProvided(currentAnswer)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
                 >
                   <Check className="h-4 w-4" />
                   <span>Check Answer</span>
@@ -266,10 +269,10 @@ export function PracticeView({
                 <button
                   type="button"
                   onClick={goNext}
-                  className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
+                  className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors duration-200 ${
                     isSubmitted
-                      ? 'bg-[#4F46E5] text-white shadow-xs hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]'
-                      : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:bg-slate-100 dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]'
+                      ? 'bg-[#EA580C] text-[#FFFFFF] shadow-xs hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]'
+                      : 'border border-[#E7E0D4] bg-[#FAF7F2] text-[#121216] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#07070A]'
                   }`}
                 >
                   <span>Next Question</span>
@@ -279,7 +282,7 @@ export function PracticeView({
                 <button
                   type="button"
                   onClick={handleRestartDeck}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>Restart Deck</span>
@@ -289,38 +292,38 @@ export function PracticeView({
           </div>
 
           {/* Keyboard Shortcuts Bar */}
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-xl border border-[#E2E8F0] bg-slate-100/80 px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-[#475569] dark:border-[#334155] dark:bg-[#1E293B]/70 dark:text-[#94A3B8]">
-            <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.04em] text-[#0F172A] dark:text-[#F8FAFC]">
-              <Keyboard className="h-3.5 w-3.5 text-[#4F46E5] dark:text-indigo-400" />
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-xl border border-[#E7E0D4] bg-[#F2ECE1]/75 px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-[#52505B] transition-colors duration-200 dark:border-[#282836] dark:bg-[#07070A] dark:text-[#A09EAB]">
+            <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.04em] text-[#121216] dark:text-[#FAF7F2]">
+              <Keyboard className="h-3.5 w-3.5 text-[#7C3AED] dark:text-[#8B5CF6]" />
               Shortcuts:
             </span>
             <span>
-              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] tabular-nums text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+              <kbd className="rounded border border-[#E7E0D4] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] tabular-nums text-[#121216] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#FAF7F2]">
                 1–4
               </kbd>{' '}
               Multiple Choice
             </span>
             <span>
-              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+              <kbd className="rounded border border-[#E7E0D4] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#121216] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#FAF7F2]">
                 T
               </kbd>{' '}
               /{' '}
-              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+              <kbd className="rounded border border-[#E7E0D4] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#121216] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#FAF7F2]">
                 F
               </kbd>{' '}
               True / False
             </span>
             <span>
-              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+              <kbd className="rounded border border-[#E7E0D4] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#121216] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#FAF7F2]">
                 Enter
               </kbd>{' '}
               Check / Next
             </span>
             <span>
-              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+              <kbd className="rounded border border-[#E7E0D4] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#121216] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#FAF7F2]">
                 ←
               </kbd>{' '}
-              <kbd className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+              <kbd className="rounded border border-[#E7E0D4] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#121216] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#FAF7F2]">
                 →
               </kbd>{' '}
               Navigate

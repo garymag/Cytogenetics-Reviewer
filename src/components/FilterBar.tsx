@@ -56,15 +56,15 @@ export function FilterBar({
   return (
     <section
       aria-label="Practice filters"
-      className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs transition-colors sm:p-5 dark:border-[#334155] dark:bg-[#1E293B]"
+      className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 sm:p-5 dark:border-[#282836] dark:bg-[#15151D]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-[#334155]/70">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E0D4]/70 pb-3 dark:border-[#282836]">
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-[#4F46E5] dark:text-indigo-400" />
-          <h2 className="text-sm font-bold tracking-[-0.01em] text-[#0F172A] dark:text-[#F8FAFC]">
+          <Filter className="h-4 w-4 text-[#7C3AED] dark:text-[#8B5CF6]" />
+          <h2 className="text-sm font-bold tracking-[-0.01em] text-[#121216] dark:text-[#FAF7F2]">
             Filter Study Deck
           </h2>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold tracking-[0.04em] tabular-nums text-[#475569] dark:bg-[#0F172A]/70 dark:text-[#94A3B8]">
+          <span className="rounded-full bg-[#F2ECE1] px-2.5 py-0.5 text-xs font-semibold tracking-[0.04em] tabular-nums text-[#52505B] dark:bg-[#07070A] dark:text-[#A09EAB]">
             {totalMatching} {totalMatching === 1 ? 'item' : 'items'}
           </span>
         </div>
@@ -73,10 +73,10 @@ export function FilterBar({
           <button
             type="button"
             onClick={() => onChangeFilter({ ...filter, shuffle: !filter.shuffle })}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
               filter.shuffle
-                ? 'border-[#4F46E5] bg-indigo-50 text-[#4338CA] dark:border-[#6366F1] dark:bg-indigo-500/15 dark:text-indigo-200'
-                : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#94A3B8] dark:hover:bg-[#0F172A]/80 dark:hover:text-[#F8FAFC]'
+                ? 'border-[#7C3AED] bg-[rgba(124,58,237,0.10)] text-[#6D28D9] dark:border-[#8B5CF6] dark:bg-[#8B5CF6]/15 dark:text-[#C4B5FD]'
+                : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#0B0B0F] dark:hover:text-[#FAF7F2]'
             }`}
           >
             <Shuffle className="h-3.5 w-3.5" />
@@ -87,7 +87,7 @@ export function FilterBar({
             type="button"
             onClick={onResetSession}
             title="Restart current deck from item 1"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#475569] transition hover:bg-slate-50 hover:text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#94A3B8] dark:hover:bg-[#0F172A]/80 dark:hover:text-[#F8FAFC]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E0D4] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#52505B] transition-colors duration-200 hover:bg-[#FAF7F2] hover:text-[#121216] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#0B0B0F] dark:hover:text-[#FAF7F2]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Restart Deck</span>
@@ -104,7 +104,7 @@ export function FilterBar({
                   status: 'all',
                 })
               }
-              className="rounded-lg px-2 py-1.5 text-xs font-semibold text-[#4F46E5] transition hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-500/15"
+              className="rounded-lg px-2 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#7C3AED] transition-colors duration-200 hover:bg-[rgba(124,58,237,0.10)] dark:text-[#C4B5FD] dark:hover:bg-[#8B5CF6]/15"
             >
               Clear Filters
             </button>
@@ -115,16 +115,16 @@ export function FilterBar({
       <div className="mt-3.5 space-y-3">
         {/* Topics */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
+          <span className="mr-1 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
             Topic:
           </span>
           <button
             type="button"
             onClick={() => onChangeFilter({ ...filter, topics: [] })}
-            className={`rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.04em] transition ${
+            className={`rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
               filter.topics.length === 0
-                ? 'border-[#4F46E5] bg-[#4F46E5] text-white shadow-xs dark:border-[#6366F1] dark:bg-[#6366F1]'
-                : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-slate-300 hover:bg-slate-100 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#94A3B8] dark:hover:border-slate-500 dark:hover:text-[#F8FAFC]'
+                ? 'border-[#7C3AED] bg-[#7C3AED] text-white shadow-xs dark:border-[#8B5CF6] dark:bg-[#8B5CF6]'
+                : 'border-[#E7E0D4] bg-[#FAF7F2] text-[#52505B] hover:border-[#7C3AED]/40 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:border-[#8B5CF6]/50 dark:hover:text-[#FAF7F2]'
             }`}
           >
             All Topics
@@ -136,16 +136,16 @@ export function FilterBar({
                 key={topic.id}
                 type="button"
                 onClick={() => toggleTopic(topic.id)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.04em] transition ${
+                className={`rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
                   active
-                    ? 'border-[#4F46E5] bg-[#4F46E5] text-white shadow-xs dark:border-[#6366F1] dark:bg-[#6366F1]'
-                    : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#4F46E5]/40 hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#F8FAFC] dark:hover:border-[#6366F1]/50 dark:hover:bg-[#0F172A]/80'
+                    ? 'border-[#7C3AED] bg-[#7C3AED] text-white shadow-xs dark:border-[#8B5CF6] dark:bg-[#8B5CF6]'
+                    : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:border-[#7C3AED]/45 hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:border-[#8B5CF6]/50 dark:hover:bg-[#0B0B0F]'
                 }`}
               >
                 {topic.shortTitle}{' '}
                 <span
                   className={`tabular-nums ${
-                    active ? 'text-indigo-100' : 'text-[#475569] dark:text-[#94A3B8]'
+                    active ? 'text-purple-100' : 'text-[#52505B] dark:text-[#A09EAB]'
                   }`}
                 >
                   ({topicCounts[topic.id] ?? 0})
@@ -158,16 +158,16 @@ export function FilterBar({
         {/* Question Type & Mastery Status */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
+            <span className="mr-1 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
               Format:
             </span>
             <button
               type="button"
               onClick={() => onChangeFilter({ ...filter, types: [] })}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] transition ${
+              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
                 filter.types.length === 0
-                  ? 'border-[#4F46E5] bg-[#4F46E5] text-white dark:border-[#6366F1] dark:bg-[#6366F1]'
-                  : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:bg-slate-100 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]'
+                  ? 'border-[#EC4899] bg-[#EC4899] text-white dark:border-[#F472B6] dark:bg-[#F472B6] dark:text-[#0B0B0F]'
+                  : 'border-[#E7E0D4] bg-[#FAF7F2] text-[#52505B] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]'
               }`}
             >
               All Formats
@@ -179,10 +179,10 @@ export function FilterBar({
                   key={qt.id}
                   type="button"
                   onClick={() => toggleType(qt.id)}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] transition ${
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
                     active
-                      ? 'border-[#4F46E5] bg-indigo-50 text-[#4338CA] dark:border-[#6366F1] dark:bg-indigo-500/20 dark:text-indigo-200'
-                      : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]'
+                      ? 'border-[#EC4899] bg-[#EC4899]/10 text-[#BE185D] dark:border-[#F472B6] dark:bg-[#F472B6]/15 dark:text-[#F472B6]'
+                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:border-[#EC4899]/40 hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:border-[#F472B6]/40 dark:hover:text-[#FAF7F2]'
                   }`}
                 >
                   {qt.label}
@@ -192,7 +192,7 @@ export function FilterBar({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
+            <span className="mr-1 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
               Focus:
             </span>
             {STATUS_OPTIONS.map((opt) => {
@@ -205,13 +205,13 @@ export function FilterBar({
                     : '';
 
               let activeClass =
-                'border-[#4F46E5] bg-indigo-50 text-[#4338CA] dark:border-[#6366F1] dark:bg-indigo-500/20 dark:text-indigo-200';
+                'border-[#7C3AED] bg-[rgba(124,58,237,0.10)] text-[#6D28D9] dark:border-[#8B5CF6] dark:bg-[#8B5CF6]/20 dark:text-[#C4B5FD]';
               if (opt.id === 'missed') {
                 activeClass =
-                  'border-[#F43F5E] bg-rose-500/10 text-rose-800 dark:border-[#F43F5E] dark:bg-rose-500/15 dark:text-rose-200';
+                  'border-[#EC4899] bg-[#EC4899]/12 text-[#BE185D] dark:border-[#F472B6] dark:bg-[#F472B6]/15 dark:text-[#F472B6]';
               } else if (opt.id === 'mastered') {
                 activeClass =
-                  'border-[#10B981] bg-emerald-500/10 text-emerald-800 dark:border-[#10B981] dark:bg-emerald-500/15 dark:text-emerald-200';
+                  'border-[#10B981] bg-[#10B981]/10 text-emerald-800 dark:border-[#10B981] dark:bg-[#10B981]/15 dark:text-emerald-300';
               }
 
               return (
@@ -219,10 +219,10 @@ export function FilterBar({
                   key={opt.id}
                   type="button"
                   onClick={() => onChangeFilter({ ...filter, status: opt.id })}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] tabular-nums transition ${
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] tabular-nums transition-colors duration-200 ${
                     active
                       ? activeClass
-                      : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]'
+                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]'
                   }`}
                 >
                   {opt.label}

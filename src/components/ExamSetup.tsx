@@ -79,12 +79,12 @@ export function ExamSetup({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       {/* Left 2 Columns: Exam Configurator */}
-      <section className="space-y-6 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-7 lg:col-span-2 dark:border-[#334155] dark:bg-[#1E293B]">
-        <div className="border-b border-slate-100 pb-4 dark:border-[#334155]/70">
-          <h2 className="text-[1.25rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#0F172A] sm:text-[1.5rem] dark:text-[#F8FAFC]">
+      <section className="space-y-6 rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-5 shadow-xs transition-colors duration-200 sm:p-7 lg:col-span-2 dark:border-[#282836] dark:bg-[#15151D]">
+        <div className="border-b border-[#E7E0D4]/70 pb-4 dark:border-[#282836]">
+          <h2 className="text-[1.25rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#121216] sm:text-[1.5rem] dark:text-[#FAF7F2]">
             Configure Mock Exam
           </h2>
-          <p className="mt-1.5 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] text-[#475569] dark:text-[#94A3B8]">
+          <p className="mt-1.5 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] text-[#52505B] dark:text-[#A09EAB]">
             Simulate exam conditions with mixed question formats. Answers are graded only upon
             submission.
           </p>
@@ -93,13 +93,13 @@ export function ExamSetup({
         {/* 1. Topics */}
         <div>
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
+            <label className="text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
               1. Topics Included
             </label>
             <button
               type="button"
               onClick={() => setSelectedTopics([])}
-              className="text-xs font-semibold text-[#4F46E5] transition hover:text-[#4338CA] dark:text-indigo-300 dark:hover:text-indigo-200"
+              className="text-xs font-semibold tracking-[0.04em] text-[#7C3AED] transition-colors duration-200 hover:text-[#6D28D9] dark:text-[#C4B5FD] dark:hover:text-[#FAF7F2]"
             >
               {selectedTopics.length === 0 ? 'All 6 Topics Selected' : 'Select All Topics'}
             </button>
@@ -114,20 +114,20 @@ export function ExamSetup({
                   key={topic.id}
                   type="button"
                   onClick={() => toggleTopic(topic.id)}
-                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition ${
+                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition-colors duration-200 ${
                     isSelected
-                      ? 'border-[#4F46E5] bg-indigo-50/80 text-[#0F172A] ring-1 ring-[#4F46E5]/30 dark:border-[#6366F1] dark:bg-indigo-500/15 dark:text-[#F8FAFC]'
+                      ? 'border-[#7C3AED] bg-[rgba(124,58,237,0.10)] text-[#121216] ring-1 ring-[#7C3AED]/35 dark:border-[#8B5CF6] dark:bg-[#8B5CF6]/15 dark:text-[#FAF7F2]'
                       : isAll
-                        ? 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#4F46E5]/40 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#F8FAFC] dark:hover:border-[#6366F1]/50'
-                        : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/25 dark:text-[#94A3B8] dark:hover:bg-[#0F172A]/50'
+                        ? 'border-[#E7E0D4] bg-[#FAF7F2] text-[#121216] hover:border-[#7C3AED]/45 dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:border-[#8B5CF6]/50'
+                        : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/25 dark:text-[#A09EAB] dark:hover:bg-[#0B0B0F]/60'
                   }`}
                 >
                   <span className="truncate">{topic.shortTitle}</span>
                   <span
-                    className={`ml-2 text-xs ${
+                    className={`ml-2 text-xs font-semibold tracking-[0.04em] ${
                       active
-                        ? 'text-[#4F46E5] dark:text-indigo-300'
-                        : 'text-[#475569] dark:text-[#94A3B8]'
+                        ? 'text-[#7C3AED] dark:text-[#C4B5FD]'
+                        : 'text-[#52505B] dark:text-[#A09EAB]'
                     }`}
                   >
                     {isSelected ? 'Included' : isAll ? 'Auto' : 'Excluded'}
@@ -140,7 +140,7 @@ export function ExamSetup({
 
         {/* 2. Question Formats */}
         <div>
-          <label className="text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
+          <label className="text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
             2. Question Formats (at least 1)
           </label>
           <div className="mt-2.5 flex flex-wrap gap-2.5">
@@ -157,10 +157,10 @@ export function ExamSetup({
                   key={fmt.id}
                   type="button"
                   onClick={() => toggleType(fmt.id)}
-                  className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                  className={`rounded-xl border px-4 py-2 text-sm font-semibold transition-colors duration-200 ${
                     active
-                      ? 'border-[#4F46E5] bg-[#4F46E5] text-white shadow-xs dark:border-[#6366F1] dark:bg-[#6366F1]'
-                      : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]'
+                      ? 'border-[#EC4899] bg-[#EC4899]/12 text-[#BE185D] shadow-xs dark:border-[#F472B6] dark:bg-[#F472B6]/15 dark:text-[#F472B6]'
+                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]'
                   }`}
                 >
                   {fmt.label}
@@ -173,7 +173,7 @@ export function ExamSetup({
         {/* 3. Question Count & Weak Priority */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-[0.04em] tabular-nums text-[#475569] dark:text-[#94A3B8]">
+            <label className="text-xs font-semibold uppercase tracking-[0.04em] tabular-nums text-[#52505B] dark:text-[#A09EAB]">
               3. Number of Items ({availablePool.length} available)
             </label>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -191,10 +191,10 @@ export function ExamSetup({
                     type="button"
                     disabled={disabled}
                     onClick={() => setRequestedCount(preset === 90 ? availablePool.length : preset)}
-                    className={`rounded-xl border px-3.5 py-2 text-sm font-semibold tabular-nums transition ${
+                    className={`rounded-xl border px-3.5 py-2 text-sm font-semibold tabular-nums transition-colors duration-200 ${
                       active
-                        ? 'border-[#4F46E5] bg-[#4F46E5] text-white dark:border-[#6366F1] dark:bg-[#6366F1]'
-                        : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]'
+                        ? 'border-[#7C3AED] bg-[#7C3AED] text-white dark:border-[#8B5CF6] dark:bg-[#8B5CF6]'
+                        : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:bg-[#FAF7F2] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:bg-[#0B0B0F]'
                     }`}
                   >
                     {label}
@@ -205,20 +205,20 @@ export function ExamSetup({
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
+            <label className="text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
               4. Weak Items Priority
             </label>
             <button
               type="button"
               onClick={() => setPrioritizeMissed((p) => !p)}
-              className={`mt-2.5 flex w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left text-sm font-semibold tabular-nums transition ${
+              className={`mt-2.5 flex w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left text-sm font-semibold tabular-nums transition-colors duration-200 ${
                 prioritizeMissed
-                  ? 'border-[#F43F5E] bg-rose-500/10 text-rose-900 dark:border-[#F43F5E] dark:bg-rose-500/15 dark:text-rose-200'
-                  : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]'
+                  ? 'border-[#EC4899] bg-[#EC4899]/12 text-[#BE185D] dark:border-[#F472B6] dark:bg-[#F472B6]/15 dark:text-[#F472B6]'
+                  : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#121216] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:bg-[#0B0B0F]'
               }`}
             >
               <span className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-[#F43F5E]" />
+                <AlertCircle className="h-4 w-4 text-[#EC4899] dark:text-[#F472B6]" />
                 <span>Prioritize Missed Items ({weakCount})</span>
               </span>
               <span className="text-xs font-semibold tracking-[0.04em]">
@@ -229,26 +229,26 @@ export function ExamSetup({
         </div>
 
         {/* 5. Timer Settings */}
-        <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-[#334155] dark:bg-[#0F172A]/50">
+        <div className="rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] p-4 dark:border-[#282836] dark:bg-[#0B0B0F]/60">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Clock className="h-4 w-4 text-[#4F46E5] dark:text-indigo-400" />
+              <Clock className="h-4 w-4 text-[#EA580C] dark:text-[#F97316]" />
               <div>
-                <p className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">Exam Timer</p>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                <p className="text-sm font-bold text-[#121216] dark:text-[#FAF7F2]">Exam Timer</p>
+                <p className="text-xs text-[#52505B] dark:text-[#A09EAB]">
                   Timed exams auto-submit when the countdown reaches 00:00.
                 </p>
               </div>
             </div>
 
-            <div className="flex rounded-lg border border-[#E2E8F0] bg-white p-0.5 dark:border-[#334155] dark:bg-[#1E293B]">
+            <div className="flex rounded-lg border border-[#E7E0D4] bg-[#FFFFFF] p-0.5 dark:border-[#282836] dark:bg-[#15151D]">
               <button
                 type="button"
                 onClick={() => setTimed(true)}
-                className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
+                className={`rounded-md px-3 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
                   timed
-                    ? 'bg-[#4F46E5] text-white dark:bg-[#6366F1]'
-                    : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]'
+                    ? 'bg-[#7C3AED] text-white dark:bg-[#8B5CF6]'
+                    : 'text-[#52505B] hover:text-[#121216] dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]'
                 }`}
               >
                 Timed
@@ -256,10 +256,10 @@ export function ExamSetup({
               <button
                 type="button"
                 onClick={() => setTimed(false)}
-                className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
+                className={`rounded-md px-3 py-1 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
                   !timed
-                    ? 'bg-[#4F46E5] text-white dark:bg-[#6366F1]'
-                    : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]'
+                    ? 'bg-[#7C3AED] text-white dark:bg-[#8B5CF6]'
+                    : 'text-[#52505B] hover:text-[#121216] dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]'
                 }`}
               >
                 Untimed
@@ -268,35 +268,35 @@ export function ExamSetup({
           </div>
 
           {timed && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-3 dark:border-[#334155]">
-              <span className="mr-1 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E7E0D4] pt-3 dark:border-[#282836]">
+              <span className="mr-1 text-xs font-semibold text-[#52505B] dark:text-[#A09EAB]">
                 Duration:
               </span>
               {TIME_LIMIT_PRESETS.map((mins) => (
-                  <button
-                    key={mins}
-                    type="button"
-                    onClick={() => setTimeLimitMinutes(mins)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] tabular-nums transition ${
-                      timeLimitMinutes === mins
-                        ? 'border-[#4F46E5] bg-indigo-50 text-[#4338CA] dark:border-[#6366F1] dark:bg-indigo-500/20 dark:text-indigo-200'
-                        : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-slate-100 dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]'
-                    }`}
-                  >
-                    {mins} min
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+                <button
+                  key={mins}
+                  type="button"
+                  onClick={() => setTimeLimitMinutes(mins)}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-[0.04em] tabular-nums transition-colors duration-200 ${
+                    timeLimitMinutes === mins
+                      ? 'border-[#7C3AED] bg-[rgba(124,58,237,0.10)] text-[#6D28D9] dark:border-[#8B5CF6] dark:bg-[#8B5CF6]/20 dark:text-[#C4B5FD]'
+                      : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]'
+                  }`}
+                >
+                  {mins} min
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
-          {/* Launch CTA */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 dark:border-[#334155]/70">
-            <div className="flex items-center gap-2 text-xs font-medium tabular-nums text-[#475569] dark:text-[#94A3B8]">
-            <ShieldCheck className="h-4 w-4 text-[#4F46E5] dark:text-indigo-400" />
+        {/* Launch CTA */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E7E0D4]/70 pt-4 dark:border-[#282836]">
+          <div className="flex items-center gap-2 text-xs font-medium tabular-nums text-[#52505B] dark:text-[#A09EAB]">
+            <ShieldCheck className="h-4 w-4 text-[#7C3AED] dark:text-[#8B5CF6]" />
             <span>
               Ready:{' '}
-              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">{effectiveCount}</strong>{' '}
+              <strong className="text-[#121216] dark:text-[#FAF7F2]">{effectiveCount}</strong>{' '}
               questions • {timed ? `${timeLimitMinutes} min limit` : 'No time limit'}
             </span>
           </div>
@@ -305,7 +305,7 @@ export function ExamSetup({
             type="button"
             disabled={effectiveCount === 0}
             onClick={handleStart}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-6 py-3 text-sm font-bold text-[#FFFFFF] shadow-sm transition-colors duration-200 hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
           >
             <Play className="h-4 w-4 fill-current" />
             <span>Start Mock Exam</span>
@@ -314,20 +314,20 @@ export function ExamSetup({
       </section>
 
       {/* Right Column: Recent Exam History */}
-      <aside className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6 dark:border-[#334155] dark:bg-[#1E293B]">
-        <div className="flex items-center gap-2 border-b border-slate-100 pb-3 dark:border-[#334155]/70">
-          <History className="h-4 w-4 text-[#4F46E5] dark:text-indigo-400" />
-          <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+      <aside className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-5 shadow-xs transition-colors duration-200 sm:p-6 dark:border-[#282836] dark:bg-[#15151D]">
+        <div className="flex items-center gap-2 border-b border-[#E7E0D4]/70 pb-3 dark:border-[#282836]">
+          <History className="h-4 w-4 text-[#7C3AED] dark:text-[#8B5CF6]" />
+          <h3 className="text-sm font-bold tracking-[-0.01em] text-[#121216] dark:text-[#FAF7F2]">
             Recent Mock Exams
           </h3>
         </div>
 
         {examHistory.length === 0 ? (
           <div className="py-10 text-center">
-            <p className="text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
+            <p className="text-sm font-medium text-[#52505B] dark:text-[#A09EAB]">
               No completed mock exams yet.
             </p>
-            <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
+            <p className="mt-1 text-xs text-[#52505B] dark:text-[#A09EAB]">
               Your exam scores and timing history will be saved automatically in this browser.
             </p>
           </div>
@@ -345,23 +345,23 @@ export function ExamSetup({
               return (
                 <li
                   key={entry.id}
-                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#334155] dark:bg-[#0F172A]/50"
+                  className="rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] p-3 dark:border-[#282836] dark:bg-[#0B0B0F]/60"
                 >
                   <div className="flex items-center justify-between">
                     <span
                       className={`text-base font-bold tabular-nums ${
                         passed
                           ? 'text-emerald-700 dark:text-[#10B981]'
-                          : 'text-amber-800 dark:text-[#FBBF24]'
+                          : 'text-[#A16207] dark:text-[#FACC15]'
                       }`}
                     >
                       {entry.percentage}%
                     </span>
-                    <span className="text-xs font-semibold tracking-[0.04em] tabular-nums text-[#475569] dark:text-[#94A3B8]">
+                    <span className="text-xs font-semibold tracking-[0.04em] tabular-nums text-[#52505B] dark:text-[#A09EAB]">
                       {entry.correctCount}/{entry.totalQuestions} correct
                     </span>
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-xs font-medium tabular-nums text-[#475569] dark:text-[#94A3B8]">
+                  <div className="mt-1 flex items-center justify-between text-xs font-medium tabular-nums text-[#52505B] dark:text-[#A09EAB]">
                     <span>{dateLabel}</span>
                     <span>
                       {entry.timed ? 'Timed' : 'Untimed'} • {formatDuration(entry.timeUsedSeconds)}

@@ -34,11 +34,11 @@ export function IdentificationInput({
     showValidation && checkAnswer(question, { type: 'identification', text });
 
   let borderClass =
-    'border-[#E2E8F0] bg-white text-[#0F172A] placeholder:text-[#475569]/60 focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]/70 dark:focus:border-[#6366F1] dark:focus:ring-[#6366F1]/25';
+    'border-[#E7E0D4] bg-[#F2ECE1]/70 text-[#121216] placeholder:text-[#52505B]/70 focus:border-[#7C3AED] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#7C3AED]/20 dark:border-[#282836] dark:bg-[#07070A] dark:text-[#FAF7F2] dark:placeholder:text-[#A09EAB]/70 dark:focus:border-[#8B5CF6] dark:focus:ring-[#8B5CF6]/25';
   if (showValidation) {
     borderClass = isCorrect
-      ? 'border-[#10B981] bg-emerald-500/10 text-emerald-950 ring-1 ring-[#10B981] dark:bg-emerald-500/15 dark:text-emerald-100'
-      : 'border-[#F43F5E] bg-rose-500/10 text-rose-950 ring-1 ring-[#F43F5E] dark:bg-rose-500/15 dark:text-rose-100';
+      ? 'border-[#10B981] bg-[#10B981]/10 text-emerald-950 ring-1 ring-[#10B981] dark:bg-[#10B981]/15 dark:text-emerald-100'
+      : 'border-[#EF4444] bg-[#EF4444]/10 text-red-950 ring-1 ring-[#EF4444] dark:bg-[#EF4444]/15 dark:text-red-100';
   }
 
   return (
@@ -46,7 +46,7 @@ export function IdentificationInput({
       <div>
         <label
           htmlFor={`id-input-${question.id}`}
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]"
+          className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]"
         >
           Your Answer (case-insensitive, whitespace trimmed)
         </label>
@@ -62,14 +62,14 @@ export function IdentificationInput({
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className={`w-full rounded-xl border px-4 py-3 pr-10 font-mono text-[0.875rem] font-medium leading-[1.6] tracking-[0em] outline-none transition sm:text-[0.9375rem] ${borderClass} disabled:cursor-default`}
+            className={`w-full rounded-xl border px-4 py-3 pr-10 font-mono text-[0.875rem] font-medium leading-[1.6] tracking-[0em] outline-none transition-colors duration-200 sm:text-[0.9375rem] ${borderClass} disabled:cursor-default`}
           />
           {showValidation && (
             <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2">
               {isCorrect ? (
                 <Check className="h-5 w-5 text-[#10B981]" aria-label="Correct answer" />
               ) : (
-                <X className="h-5 w-5 text-[#F43F5E]" aria-label="Incorrect answer" />
+                <X className="h-5 w-5 text-[#EF4444]" aria-label="Incorrect answer" />
               )}
             </span>
           )}
@@ -82,13 +82,13 @@ export function IdentificationInput({
           <button
             type="button"
             onClick={() => setShowHint((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4F46E5] transition hover:text-[#4338CA] dark:text-indigo-300 dark:hover:text-indigo-200"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.04em] text-[#7C3AED] transition-colors duration-200 hover:text-[#6D28D9] dark:text-[#C4B5FD] dark:hover:text-[#FAF7F2]"
           >
             <HelpCircle className="h-3.5 w-3.5" />
             <span>{showHint ? 'Hide Hint' : 'Show Hint'}</span>
           </button>
           {showHint && (
-            <span className="rounded-lg border border-[#F59E0B]/35 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-900 dark:border-[#FBBF24]/35 dark:bg-amber-400/15 dark:text-amber-200">
+            <span className="rounded-lg border border-[#FACC15]/60 bg-[#FACC15]/20 px-2.5 py-1 text-xs font-medium text-[#A16207] dark:border-[#FACC15]/40 dark:bg-[#FACC15]/15 dark:text-[#FACC15]">
               {question.hint}
             </span>
           )}
@@ -97,17 +97,17 @@ export function IdentificationInput({
 
       {/* Post-validation canonical answer & accepted aliases */}
       {showValidation && (
-        <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm dark:border-[#334155] dark:bg-[#0F172A]/60">
+        <div className="rounded-xl border border-[#E7E0D4] bg-[#F2ECE1] px-3.5 py-2.5 text-sm dark:border-[#282836] dark:bg-[#07070A]">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
+            <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
               Canonical Answer:
             </span>
-            <code className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+            <code className="font-semibold text-[#121216] dark:text-[#FAF7F2]">
               {question.canonicalAnswer}
             </code>
           </div>
           {question.acceptedAnswers.length > 0 && (
-            <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+            <p className="mt-1 text-xs font-medium text-[#52505B] dark:text-[#A09EAB]">
               Also accepted: {question.acceptedAnswers.join(' • ')}
             </p>
           )}

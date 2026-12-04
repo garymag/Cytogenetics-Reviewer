@@ -8,9 +8,9 @@ export const TOPICS: TopicInfo[] = [
     description:
       'Central Dogma, template vs. coding strand, initiation/elongation/termination, 5′ capping, poly-A tailing, and RNA splicing.',
     sourceDoc: 'Transcription & Translation / Advance Reading Material',
-    accentClass: 'text-[#4F46E5] dark:text-indigo-300',
+    accentClass: 'text-[#7C3AED] dark:text-[#C4B5FD]',
     badgeClass:
-      'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-200 dark:border-indigo-400/30',
+      'bg-[#7C3AED]/10 text-[#6D28D9] border-[#7C3AED]/25 dark:bg-[#8B5CF6]/15 dark:text-[#C4B5FD] dark:border-[#8B5CF6]/35',
   },
   {
     id: 'translation',
@@ -21,7 +21,7 @@ export const TOPICS: TopicInfo[] = [
     sourceDoc: 'Transcription & Translation / Advance Reading Material',
     accentClass: 'text-sky-700 dark:text-sky-300',
     badgeClass:
-      'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-500/15 dark:text-sky-200 dark:border-sky-400/30',
+      'bg-sky-500/10 text-sky-800 border-sky-500/25 dark:bg-sky-400/15 dark:text-sky-200 dark:border-sky-400/35',
   },
   {
     id: 'genetic-disorders',
@@ -30,9 +30,9 @@ export const TOPICS: TopicInfo[] = [
     description:
       'Inherited vs. de novo variants, Mendelian inheritance, aneuploidy, structural rearrangements, multifactorial traits, and penetrance/expressivity.',
     sourceDoc: 'Student Reading Material (Part I) / Advance Reading Material',
-    accentClass: 'text-violet-700 dark:text-violet-300',
+    accentClass: 'text-[#C2410C] dark:text-[#FB923C]',
     badgeClass:
-      'bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-500/15 dark:text-violet-200 dark:border-violet-400/30',
+      'bg-[#EA580C]/10 text-[#C2410C] border-[#EA580C]/25 dark:bg-[#F97316]/15 dark:text-[#FDBA74] dark:border-[#F97316]/35',
   },
   {
     id: 'recombinant-dna',
@@ -41,9 +41,9 @@ export const TOPICS: TopicInfo[] = [
     description:
       'Restriction enzymes, DNA ligase, plasmids/vectors, sticky vs. blunt ends, 5-step cloning workflow, and recombinant insulin.',
     sourceDoc: 'Student Reading Material (Part II) / Advance Reading Material',
-    accentClass: 'text-amber-800 dark:text-[#FBBF24]',
+    accentClass: 'text-[#A16207] dark:text-[#FACC15]',
     badgeClass:
-      'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-400/15 dark:text-amber-200 dark:border-amber-400/30',
+      'bg-[#FACC15]/20 text-[#A16207] border-[#FACC15]/50 dark:bg-[#FACC15]/15 dark:text-[#FACC15] dark:border-[#FACC15]/35',
   },
   {
     id: 'dna-technology',
@@ -54,7 +54,7 @@ export const TOPICS: TopicInfo[] = [
     sourceDoc: 'DNA Technology & Gene Therapy / Student Reading Material',
     accentClass: 'text-emerald-700 dark:text-emerald-300',
     badgeClass:
-      'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/30',
+      'bg-[#10B981]/10 text-emerald-800 border-[#10B981]/25 dark:bg-[#10B981]/15 dark:text-emerald-200 dark:border-[#10B981]/35',
   },
   {
     id: 'gene-therapy',
@@ -63,9 +63,9 @@ export const TOPICS: TopicInfo[] = [
     description:
       'Gene addition, editing (CRISPR-Cas), and silencing; viral vs. non-viral vectors; somatic vs. germline therapy; spider-goat bioethics.',
     sourceDoc: 'DNA Technology & Gene Therapy (Part II & Responsible Use)',
-    accentClass: 'text-rose-700 dark:text-rose-300',
+    accentClass: 'text-[#BE185D] dark:text-[#F472B6]',
     badgeClass:
-      'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-500/15 dark:text-rose-200 dark:border-rose-400/30',
+      'bg-[#EC4899]/10 text-[#BE185D] border-[#EC4899]/25 dark:bg-[#F472B6]/15 dark:text-[#F472B6] dark:border-[#F472B6]/35',
   },
 ];
 

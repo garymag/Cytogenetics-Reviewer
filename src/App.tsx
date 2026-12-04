@@ -184,7 +184,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] transition-colors duration-200 dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+    <div className="min-h-screen bg-[#FAF7F2] text-[#121216] transition-colors duration-200 dark:bg-[#0B0B0F] dark:text-[#FAF7F2]">
       <Header
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -205,6 +205,7 @@ export function App() {
             progress={state.progress}
             weakCount={stats.weakCount}
             masteredCount={stats.masteredCount}
+            currentStreak={state.currentStreak}
             onRecordAnswer={recordAnswer}
             onToggleMastered={toggleMastered}
             isKeyboardActive={activeTab === 'practice'}

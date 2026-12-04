@@ -110,12 +110,10 @@ export function ExamSession({
 
   const timerTone =
     remainingSeconds === null
-      ? 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC]'
+      ? 'border-[#E7E0D4] bg-[#F2ECE1] text-[#121216] dark:border-[#282836] dark:bg-[#07070A] dark:text-[#FAF7F2]'
       : remainingSeconds <= 60
-        ? 'border-[#F43F5E] bg-rose-500/10 text-rose-800 animate-pulse dark:border-[#F43F5E] dark:bg-rose-500/15 dark:text-rose-200'
-        : remainingSeconds <= 300
-          ? 'border-[#F59E0B] bg-amber-500/10 text-amber-900 dark:border-[#FBBF24] dark:bg-amber-400/15 dark:text-[#FBBF24]'
-          : 'border-[#4F46E5]/30 bg-indigo-50 text-[#4338CA] dark:border-[#6366F1]/40 dark:bg-indigo-500/15 dark:text-indigo-200';
+        ? 'border-[#EF4444] bg-[#EF4444]/10 text-red-800 animate-pulse dark:border-[#EF4444] dark:bg-[#EF4444]/15 dark:text-red-300'
+        : 'border-[#EA580C]/45 bg-[#EA580C]/10 text-[#C2410C] dark:border-[#F97316]/50 dark:bg-[#F97316]/15 dark:text-[#F97316]';
 
   const navigatorGrid = (
     <div className="grid grid-cols-5 gap-2 sm:grid-cols-6 lg:grid-cols-5">
@@ -125,13 +123,13 @@ export function ExamSession({
         const isFlagged = exam.flaggedIds.includes(q.id);
 
         let btnClass =
-          'border-[#E2E8F0] bg-white text-[#475569] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/50 dark:text-[#94A3B8] dark:hover:bg-[#0F172A]';
+          'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#0B0B0F]';
         if (isCurrent) {
           btnClass =
-            'border-[#4F46E5] bg-[#4F46E5] text-white ring-2 ring-[#4F46E5]/25 dark:border-[#6366F1] dark:bg-[#6366F1] dark:ring-[#6366F1]/30';
+            'border-[#7C3AED] bg-[#7C3AED] text-white ring-2 ring-[#7C3AED]/25 dark:border-[#8B5CF6] dark:bg-[#8B5CF6] dark:ring-[#8B5CF6]/30';
         } else if (isAnswered) {
           btnClass =
-            'border-indigo-300 bg-indigo-50 text-[#4338CA] dark:border-indigo-500/50 dark:bg-indigo-500/20 dark:text-indigo-200';
+            'border-[#7C3AED]/40 bg-[rgba(124,58,237,0.10)] text-[#6D28D9] dark:border-[#8B5CF6]/50 dark:bg-[#8B5CF6]/20 dark:text-[#C4B5FD]';
         }
 
         return (
@@ -142,13 +140,13 @@ export function ExamSession({
               setCurrentIndex(idx);
               setShowMobileNav(false);
             }}
-            className={`relative flex h-9 items-center justify-center rounded-lg border font-mono text-xs font-semibold tabular-nums transition ${btnClass}`}
+            className={`relative flex h-9 items-center justify-center rounded-lg border font-mono text-xs font-semibold tabular-nums transition-colors duration-200 ${btnClass}`}
           >
             {idx + 1}
             {isFlagged && (
               <span
                 aria-label="Flagged"
-                className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#F59E0B] ring-2 ring-white dark:bg-[#FBBF24] dark:ring-[#1E293B]"
+                className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#FACC15] ring-2 ring-[#FFFFFF] dark:ring-[#15151D]"
               />
             )}
           </button>
@@ -160,15 +158,15 @@ export function ExamSession({
   return (
     <div className="space-y-4">
       {/* Exam Top Bar */}
-      <div className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-3.5 shadow-xs sm:px-6 dark:border-[#334155] dark:bg-[#1E293B]">
+      <div className="space-y-3 rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] px-4 py-3.5 shadow-xs transition-colors duration-200 sm:px-6 dark:border-[#282836] dark:bg-[#15151D]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-bold tracking-[-0.01em] tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+            <span className="text-sm font-bold tracking-[-0.01em] tabular-nums text-[#121216] dark:text-[#FAF7F2]">
               Mock Exam • {answeredCount}/{exam.questions.length} answered ({completionPct}%)
             </span>
             {exam.flaggedIds.length > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#F59E0B]/40 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold tracking-[0.04em] tabular-nums text-amber-900 dark:border-[#FBBF24]/40 dark:bg-amber-400/15 dark:text-[#FBBF24]">
-                <Flag className="h-3 w-3 fill-[#F59E0B]/30 text-[#F59E0B] dark:fill-[#FBBF24]/30 dark:text-[#FBBF24]" />
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#FACC15]/70 bg-[#FACC15]/20 px-2.5 py-0.5 text-xs font-semibold tracking-[0.04em] tabular-nums text-[#A16207] dark:border-[#FACC15]/50 dark:bg-[#FACC15]/15 dark:text-[#FACC15]">
+                <Flag className="h-3 w-3 fill-[#FACC15]/40 text-[#A16207] dark:text-[#FACC15]" />
                 {exam.flaggedIds.length} flagged
               </span>
             )}
@@ -176,7 +174,7 @@ export function ExamSession({
 
           <div className="flex items-center gap-2.5">
             <div
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-sm font-bold tabular-nums ${timerTone}`}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-sm font-bold tabular-nums transition-colors duration-200 ${timerTone}`}
             >
               <Clock className="h-4 w-4" />
               <span>
@@ -189,7 +187,7 @@ export function ExamSession({
             <button
               type="button"
               onClick={() => setShowMobileNav((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] lg:hidden dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E0D4] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#121216] transition-colors duration-200 lg:hidden dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2]"
             >
               <Grid className="h-4 w-4" />
               <span>Map</span>
@@ -198,7 +196,7 @@ export function ExamSession({
             <button
               type="button"
               onClick={handleRequestSubmit}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#EA580C] px-4 py-2 text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
             >
               <Send className="h-4 w-4" />
               <span>Submit Exam</span>
@@ -215,8 +213,8 @@ export function ExamSession({
 
       {/* Mobile collapsible navigator */}
       {showMobileNav && (
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs lg:hidden dark:border-[#334155] dark:bg-[#1E293B]">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.04em] text-[#475569] dark:text-[#94A3B8]">
+        <div className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs lg:hidden dark:border-[#282836] dark:bg-[#15151D]">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
             Question Navigator
           </p>
           {navigatorGrid}
@@ -239,12 +237,12 @@ export function ExamSession({
             autoFocusInput={true}
           />
 
-          <div className="flex items-center justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#334155] dark:bg-[#1E293B]">
+          <div className="flex items-center justify-between rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 dark:border-[#282836] dark:bg-[#15151D]">
             <button
               type="button"
               onClick={goPrev}
               disabled={currentIndex === 0}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2.5 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#07070A]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Previous</span>
@@ -254,7 +252,7 @@ export function ExamSession({
               <button
                 type="button"
                 onClick={goNext}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
               >
                 <span>Next</span>
                 <ArrowRight className="h-4 w-4" />
@@ -263,7 +261,7 @@ export function ExamSession({
               <button
                 type="button"
                 onClick={handleRequestSubmit}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
               >
                 <Send className="h-4 w-4" />
                 <span>Finish &amp; Grade</span>
@@ -273,25 +271,27 @@ export function ExamSession({
         </div>
 
         {/* Desktop Navigator Sidebar */}
-        <aside className="hidden rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs lg:block dark:border-[#334155] dark:bg-[#1E293B]">
-          <div className="border-b border-slate-100 pb-3 dark:border-[#334155]/70">
-            <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">Question Map</h3>
-            <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
+        <aside className="hidden rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 lg:block dark:border-[#282836] dark:bg-[#15151D]">
+          <div className="border-b border-[#E7E0D4]/70 pb-3 dark:border-[#282836]">
+            <h3 className="text-sm font-bold tracking-[-0.01em] text-[#121216] dark:text-[#FAF7F2]">
+              Question Map
+            </h3>
+            <p className="mt-0.5 text-xs text-[#52505B] dark:text-[#A09EAB]">
               Jump directly to any item before submitting.
             </p>
           </div>
           <div className="mt-3">{navigatorGrid}</div>
-          <div className="mt-4 space-y-1.5 border-t border-slate-100 pt-3 text-xs font-semibold tracking-[0.04em] tabular-nums text-[#475569] dark:border-[#334155]/70 dark:text-[#94A3B8]">
+          <div className="mt-4 space-y-1.5 border-t border-[#E7E0D4]/70 pt-3 text-xs font-semibold tracking-[0.04em] tabular-nums text-[#52505B] dark:border-[#282836] dark:text-[#A09EAB]">
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded border border-indigo-300 bg-indigo-50 dark:border-indigo-500/50 dark:bg-indigo-500/20" />
+              <span className="h-3 w-3 rounded border border-[#7C3AED]/40 bg-[rgba(124,58,237,0.10)] dark:border-[#8B5CF6]/50 dark:bg-[#8B5CF6]/20" />
               <span>Answered ({answeredCount})</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded border border-[#E2E8F0] bg-white dark:border-[#334155] dark:bg-[#0F172A]/50" />
+              <span className="h-3 w-3 rounded border border-[#E7E0D4] bg-[#FFFFFF] dark:border-[#282836] dark:bg-[#0B0B0F]/60" />
               <span>Unanswered ({unansweredCount})</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B] dark:bg-[#FBBF24]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#FACC15]" />
               <span>Flagged ({exam.flaggedIds.length})</span>
             </div>
           </div>
@@ -303,18 +303,18 @@ export function ExamSession({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0B0F]/65 p-4 backdrop-blur-xs"
         >
-          <div className="animate-fade-slide w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-[#334155] dark:bg-[#1E293B]">
+          <div className="animate-fade-slide w-full max-w-md rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-6 shadow-xl dark:border-[#282836] dark:bg-[#15151D]">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-800 dark:bg-amber-400/15 dark:text-[#FBBF24]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FACC15]/20 text-[#A16207] dark:bg-[#FACC15]/15 dark:text-[#FACC15]">
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                <h3 className="text-base font-bold text-[#121216] dark:text-[#FAF7F2]">
                   Submit Mock Exam?
                 </h3>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                <p className="text-xs text-[#52505B] dark:text-[#A09EAB]">
                   {unansweredCount > 0
                     ? `You still have ${unansweredCount} unanswered ${
                         unansweredCount === 1 ? 'question' : 'questions'
@@ -328,7 +328,7 @@ export function ExamSession({
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
-                className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#F8FAFC] dark:hover:bg-[#0F172A]"
+                className="rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#07070A]"
               >
                 Keep Reviewing
               </button>
@@ -338,7 +338,7 @@ export function ExamSession({
                   setShowConfirmModal(false);
                   onSubmitExam(elapsedSeconds);
                 }}
-                className="rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-bold text-white hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5]"
+                className="rounded-xl bg-[#EA580C] px-4 py-2 text-sm font-bold text-[#FFFFFF] transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
               >
                 Submit &amp; Grade
               </button>

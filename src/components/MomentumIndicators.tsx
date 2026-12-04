@@ -26,17 +26,17 @@ export function MomentumProgressBar({
   return (
     <div className="w-full">
       {(label || rightLabel || showMilestoneBadge) && (
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold tabular-nums text-[#475569] dark:text-[#94A3B8]">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold tabular-nums text-[#52505B] dark:text-[#A09EAB]">
           <div className="flex items-center gap-2">
-            {label && <span className="text-[#0F172A] dark:text-[#F8FAFC]">{label}</span>}
+            {label && <span className="text-[#121216] dark:text-[#FAF7F2]">{label}</span>}
             {showMilestoneBadge && isNearGoal && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#F59E0B]/40 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold tracking-[0.04em] text-amber-800 dark:border-[#FBBF24]/40 dark:bg-amber-400/15 dark:text-[#FBBF24]">
-                <Sparkles className="h-3 w-3 text-[#F59E0B] dark:text-[#FBBF24]" />
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#FACC15]/70 bg-[#FACC15]/20 px-2 py-0.5 text-xs font-semibold tracking-[0.04em] text-[#A16207] dark:border-[#FACC15]/50 dark:bg-[#FACC15]/15 dark:text-[#FACC15]">
+                <Sparkles className="h-3 w-3 text-[#A16207] dark:text-[#FACC15]" />
                 <span>Almost there</span>
               </span>
             )}
             {showMilestoneBadge && isComplete && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#10B981]/50 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold tracking-[0.04em] text-emerald-800 dark:border-[#10B981]/50 dark:bg-emerald-500/15 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#10B981]/50 bg-[#10B981]/10 px-2 py-0.5 text-xs font-semibold tracking-[0.04em] text-emerald-800 dark:border-[#10B981]/50 dark:bg-[#10B981]/15 dark:text-emerald-300">
                 <Check className="h-3 w-3 text-[#10B981]" />
                 <span>Complete</span>
               </span>
@@ -52,15 +52,13 @@ export function MomentumProgressBar({
         aria-valuenow={clamped}
         aria-valuemin={0}
         aria-valuemax={100}
-        className={`relative w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/70 ${heightClass}`}
+        className={`relative w-full overflow-hidden rounded-full bg-[#E7E0D4]/85 dark:bg-[#282836] ${heightClass}`}
       >
         <div
-          className={`h-full w-full rounded-full transition-[clip-path] duration-500 ease-out ${
-            isComplete
-              ? 'bg-gradient-to-r from-[#10B981] to-emerald-400'
-              : 'bg-gradient-to-r from-[#4F46E5] via-[#6366F1] to-[#F59E0B] dark:from-[#6366F1] dark:via-[#818CF8] dark:to-[#FBBF24]'
+          className={`h-full rounded-full transition-[width,background-color] duration-200 ease-out ${
+            isComplete ? 'bg-[#10B981]' : 'bg-[#FACC15]'
           }`}
-          style={{ clipPath: `inset(0 ${100 - clamped}% 0 0 round 9999px)` }}
+          style={{ width: `${clamped}%` }}
         />
       </div>
     </div>
@@ -109,7 +107,7 @@ export function MasteryRing({
             ) : (
               <>
                 <stop offset="0%" stopColor="var(--primary)" />
-                <stop offset="100%" stopColor="var(--accent-amber)" />
+                <stop offset="100%" stopColor="#FACC15" />
               </>
             )}
           </linearGradient>
@@ -121,7 +119,7 @@ export function MasteryRing({
           r={radius}
           fill="none"
           strokeWidth={strokeWidth}
-          className="stroke-slate-200 dark:stroke-slate-700"
+          className="stroke-[#E7E0D4] dark:stroke-[#282836]"
         />
 
         <circle
@@ -134,12 +132,18 @@ export function MasteryRing({
           stroke={`url(#${gradientId})`}
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
-          className="transition-[stroke-dashoffset] duration-700 ease-out"
+          className="transition-[stroke-dashoffset] duration-200 ease-out"
         />
       </svg>
 
       {showLabel && (
-        <span className="absolute inset-0 flex items-center justify-center text-xs font-extrabold tracking-tight tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+        <span
+          className={`absolute inset-0 flex items-center justify-center text-xs font-extrabold tracking-tight tabular-nums ${
+            useEmerald
+              ? 'text-emerald-700 dark:text-[#10B981]'
+              : 'text-[#A16207] dark:text-[#FACC15]'
+          }`}
+        >
           {clamped}%
         </span>
       )}
@@ -161,14 +165,20 @@ export function StreakBadge({ streak, compact = false }: StreakBadgeProps) {
     <div
       key={streak}
       title="Current consecutive correct streak"
-      className={`animate-streak-pop inline-flex items-center gap-1 rounded-full border border-[#F59E0B]/45 bg-amber-500/10 text-xs font-semibold tracking-[0.04em] tabular-nums text-amber-900 transition-colors dark:border-[#FBBF24]/45 dark:bg-amber-400/15 dark:text-[#FBBF24] ${
+      className={`animate-streak-pop inline-flex items-center gap-1 rounded-full border text-xs font-semibold tracking-[0.04em] tabular-nums transition-colors duration-200 ${
         compact ? 'px-2 py-0.5' : 'px-2.5 py-1'
-      } ${isHot ? 'ring-1 ring-[#F59E0B]/25 dark:ring-[#FBBF24]/25' : ''}`}
+      } ${
+        isHot
+          ? 'border-[#FACC15] bg-[#FACC15] text-[#121216] shadow-xs dark:text-[#0B0B0F]'
+          : 'border-[#FACC15]/70 bg-[#FACC15]/20 text-[#A16207] dark:border-[#FACC15]/50 dark:bg-[#FACC15]/15 dark:text-[#FACC15]'
+      }`}
     >
       <Flame
-        className={`shrink-0 text-[#F59E0B] dark:text-[#FBBF24] ${
-          compact ? 'h-3 w-3' : 'h-3.5 w-3.5'
-        } ${isHot ? 'fill-[#F59E0B]/30 dark:fill-[#FBBF24]/30' : ''}`}
+        className={`shrink-0 ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${
+          isHot
+            ? 'fill-[#EA580C]/25 text-[#121216] dark:text-[#0B0B0F]'
+            : 'text-[#A16207] dark:text-[#FACC15]'
+        }`}
       />
       <span>{compact ? streak : `${streak} streak`}</span>
     </div>
