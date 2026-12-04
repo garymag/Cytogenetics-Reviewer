@@ -36,6 +36,13 @@ export function App() {
 
   const [activeTab, setActiveTab] = useState<AppTab>('lecture');
   const [selectedLectureTopic, setSelectedLectureTopic] = useState<TopicId>('transcription');
+  const [lectureJumpTarget, setLectureJumpTarget] = useState<{
+    topicId: TopicId;
+    sectionId: string;
+    focusHint?: string;
+    fromTab: 'practice' | 'exam';
+    nonce: number;
+  } | null>(null);
   const [practiceFilter, setPracticeFilter] = useState<PracticeFilter>({
     topics: [],
     types: [],
@@ -200,10 +207,34 @@ export function App() {
   }, []);
 
   const handleReadTopic = useCallback((topicId: TopicId) => {
+    setLectureJumpTarget(null);
     setSelectedLectureTopic(topicId);
     setActiveTab('lecture');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const handleOpenLectureSection = useCallback(
+    (topicId: TopicId, sectionId: string, focusHint: string | undefined, fromTab: 'practice' | 'exam') => {
+      setSelectedLectureTopic(topicId);
+      setLectureJumpTarget({
+        topicId,
+        sectionId,
+        focusHint,
+        fromTab,
+        nonce: Date.now(),
+      });
+      setActiveTab('lecture');
+    },
+    [],
+  );
+
+  const handleReturnFromLecture = useCallback(() => {
+    if (!lectureJumpTarget) return;
+    const originTab = lectureJumpTarget.fromTab;
+    setLectureJumpTarget(null);
+    setActiveTab(originTab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [lectureJumpTarget]);
 
   const handleDrillWeakItems = useCallback(() => {
     setPracticeFilter({
@@ -241,6 +272,9 @@ export function App() {
             onToggleReviewed={toggleTopicReviewed}
             onQuizTopic={handleDrillTopic}
             topicQuestionCounts={topicQuestionCounts}
+            jumpTarget={lectureJumpTarget}
+            onClearJumpTarget={() => setLectureJumpTarget(null)}
+            onReturnToOrigin={handleReturnFromLecture}
           />
         )}
 
@@ -254,6 +288,9 @@ export function App() {
             currentStreak={state.currentStreak}
             onRecordAnswer={recordAnswer}
             onToggleMastered={toggleMastered}
+            onOpenLectureSection={(topicId, sectionId, focusHint) =>
+              handleOpenLectureSection(topicId, sectionId, focusHint, 'practice')
+            }
             isKeyboardActive={activeTab === 'practice'}
           />
         )}
@@ -274,6 +311,9 @@ export function App() {
                 onRetryMissedAsExam={handleRetryMissedAsExam}
                 onPracticeMissed={handleDrillWeakItems}
                 onNewExam={() => setCompletedExam(null)}
+                onOpenLectureSection={(topicId, sectionId, focusHint) =>
+                  handleOpenLectureSection(topicId, sectionId, focusHint, 'exam')
+                }
               />
             ) : (
               <ExamSetup

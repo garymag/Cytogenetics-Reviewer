@@ -30,6 +30,14 @@ function readInitialTextSize(): LectureTextSize {
   return 'normal';
 }
 
+export interface LectureJumpTarget {
+  topicId: TopicId;
+  sectionId: string;
+  focusHint?: string;
+  fromTab: 'practice' | 'exam';
+  nonce: number;
+}
+
 interface LectureViewProps {
   selectedTopicId: TopicId;
   onSelectTopic: (topicId: TopicId) => void;
@@ -37,6 +45,9 @@ interface LectureViewProps {
   onToggleReviewed: (topicId: TopicId) => void;
   onQuizTopic: (topicId: TopicId) => void;
   topicQuestionCounts: Record<TopicId, number>;
+  jumpTarget?: LectureJumpTarget | null;
+  onClearJumpTarget?: () => void;
+  onReturnToOrigin?: () => void;
 }
 
 function stripSectionNumber(title: string): string {
@@ -367,7 +378,10 @@ export const LectureView: React.FC<LectureViewProps> = ({
   reviewedTopics,
   onToggleReviewed,
   onQuizTopic,
-  topicQuestionCounts
+  topicQuestionCounts,
+  jumpTarget,
+  onClearJumpTarget,
+  onReturnToOrigin
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -456,7 +470,24 @@ export const LectureView: React.FC<LectureViewProps> = ({
     return () => observer.disconnect();
   }, [currentLecture]);
 
+  useEffect(() => {
+    if (!jumpTarget || jumpTarget.topicId !== selectedTopicId) {
+      return;
+    }
+
+    setActiveSectionId(jumpTarget.sectionId);
+    const timer = window.setTimeout(() => {
+      const targetEl = document.getElementById(jumpTarget.sectionId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+
+    return () => window.clearTimeout(timer);
+  }, [jumpTarget, selectedTopicId]);
+
   const handleSelectTopic = (topicId: TopicId) => {
+    onClearJumpTarget?.();
     onSelectTopic(topicId);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -835,6 +866,11 @@ export const LectureView: React.FC<LectureViewProps> = ({
           <div className="space-y-10">
             {currentLecture.sections.map((section, secIdx) => {
               const isMatch = matchingSectionIds.has(section.id);
+              const isSpotlighted = Boolean(
+                jumpTarget &&
+                  jumpTarget.topicId === selectedTopicId &&
+                  jumpTarget.sectionId === section.id
+              );
               const cleanTitle = stripSectionNumber(section.title);
 
               return (
@@ -844,11 +880,47 @@ export const LectureView: React.FC<LectureViewProps> = ({
                   className={`scroll-mt-24 space-y-6 ${
                     secIdx > 0 ? 'pt-9 border-t border-[#E7E0D4] dark:border-[#282836]' : ''
                   } ${
-                    isMatch
+                    isSpotlighted
+                      ? 'rounded-xl ring-2 ring-[#7C3AED] dark:ring-[#8B5CF6] p-4 sm:p-5 -mx-4 sm:-mx-5 bg-[#7C3AED]/[0.03] dark:bg-[#8B5CF6]/[0.06]'
+                      : isMatch
                       ? 'rounded-xl ring-2 ring-[#10B981]/45 dark:ring-[#34D399]/45 p-4 -mx-4 bg-[#10B981]/[0.03] dark:bg-[#10B981]/[0.05]'
                       : ''
                   }`}
                 >
+                  {isSpotlighted && jumpTarget && (
+                    <div className="rounded-xl border border-[#7C3AED]/30 bg-[#7C3AED]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 dark:border-[#8B5CF6]/35 dark:bg-[#8B5CF6]/15">
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-[#6D28D9] dark:text-[#DDD6FE]">
+                          Jumped from {jumpTarget.fromTab === 'exam' ? 'Exam Review' : 'Practice Mode'}
+                        </p>
+                        {jumpTarget.focusHint && (
+                          <p className="text-[0.875rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
+                            Focusing on: {jumpTarget.focusHint}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {onReturnToOrigin && (
+                          <button
+                            type="button"
+                            onClick={onReturnToOrigin}
+                            className="px-3 py-1.5 rounded-lg text-[0.75rem] font-semibold bg-[#7C3AED] text-white hover:bg-[#6D28D9] dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED] transition-colors"
+                          >
+                            ← Back to {jumpTarget.fromTab === 'exam' ? 'Exam Review' : 'Practice'}
+                          </button>
+                        )}
+                        {onClearJumpTarget && (
+                          <button
+                            type="button"
+                            onClick={onClearJumpTarget}
+                            className="px-2.5 py-1.5 rounded-lg text-[0.75rem] font-semibold border border-[#E7E0D4] dark:border-[#282836] bg-[#FFFFFF] dark:bg-[#15151D] text-[#52505B] dark:text-[#A09EAB] hover:text-[#121216] dark:hover:text-[#FAF7F2] hover:bg-[#FAF7F2] dark:hover:bg-[#1E1E2B] transition-colors"
+                          >
+                            Dismiss
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
                   {/* Numbered Editorial Section Heading */}
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <div className="flex items-center gap-3">

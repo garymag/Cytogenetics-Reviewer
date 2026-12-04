@@ -23,6 +23,7 @@ interface PracticeViewProps {
   currentStreak: number;
   onRecordAnswer: (questionId: string, isCorrect: boolean) => void;
   onToggleMastered: (questionId: string) => void;
+  onOpenLectureSection: (topicId: TopicId, sectionId: string, focusHint?: string) => void;
   isKeyboardActive: boolean;
 }
 
@@ -35,6 +36,7 @@ export function PracticeView({
   currentStreak,
   onRecordAnswer,
   onToggleMastered,
+  onOpenLectureSection,
   isKeyboardActive,
 }: PracticeViewProps) {
   const [sessionSeed, setSessionSeed] = useState(0);
@@ -237,6 +239,7 @@ export function PracticeView({
               isMastered={Boolean(progress[currentQuestion.id]?.mastered)}
               currentStreak={currentStreak}
               onToggleMastered={() => onToggleMastered(currentQuestion.id)}
+              onOpenLectureSection={onOpenLectureSection}
             />
           )}
 
