@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Filter, RotateCcw, Shuffle } from 'lucide-react';
 import { TOPICS } from '../data/topics';
 import type { PracticeFilter, QuestionType, StatusFilter, TopicId } from '../types/quiz';
@@ -34,6 +35,8 @@ export function FilterBar({
   topicCounts,
   onResetSession,
 }: FilterBarProps) {
+  const [mobileExpanded, setMobileExpanded] = useState(false);
+
   const toggleTopic = (topicId: TopicId) => {
     const exists = filter.topics.includes(topicId);
     const nextTopics = exists
@@ -50,15 +53,22 @@ export function FilterBar({
     onChangeFilter({ ...filter, types: nextTypes });
   };
 
-  const hasActiveFilters =
-    filter.topics.length > 0 || filter.types.length > 0 || filter.status !== 'all';
+  const activeFilterCount =
+    filter.topics.length + filter.types.length + (filter.status !== 'all' ? 1 : 0);
+  const hasActiveFilters = activeFilterCount > 0;
 
   return (
     <section
       aria-label="Practice filters"
-      className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 sm:p-5 dark:border-[#282836] dark:bg-[#15151D]"
+      className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-3.5 shadow-xs transition-colors duration-200 sm:p-5 dark:border-[#282836] dark:bg-[#15151D]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E0D4]/70 pb-3 dark:border-[#282836]">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2.5 ${
+          mobileExpanded
+            ? 'border-b border-[#E7E0D4]/70 pb-3 dark:border-[#282836]'
+            : 'md:border-b md:border-[#E7E0D4]/70 md:pb-3 md:dark:border-[#282836]'
+        }`}
+      >
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 text-[#7C3AED] dark:text-[#8B5CF6]" />
           <h2 className="text-sm font-bold tracking-[-0.01em] text-[#121216] dark:text-[#FAF7F2]">
@@ -69,11 +79,11 @@ export function FilterBar({
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => onChangeFilter({ ...filter, shuffle: !filter.shuffle })}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
+            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] transition-colors duration-200 ${
               filter.shuffle
                 ? 'border-[#7C3AED] bg-[rgba(124,58,237,0.10)] text-[#6D28D9] dark:border-[#8B5CF6] dark:bg-[#8B5CF6]/15 dark:text-[#C4B5FD]'
                 : 'border-[#E7E0D4] bg-[#FFFFFF] text-[#52505B] hover:bg-[#FAF7F2] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]'
@@ -85,9 +95,23 @@ export function FilterBar({
 
           <button
             type="button"
+            onClick={() => setMobileExpanded((prev) => !prev)}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#E7E0D4] bg-[#FAF7F2] px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] md:hidden dark:border-[#282836] dark:bg-[#0B0B0F]/80 dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
+          >
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="inline-flex items-center justify-center rounded-full bg-[#7C3AED] px-1.5 py-0.5 text-[0.625rem] font-bold leading-none text-white dark:bg-[#8B5CF6]">
+                {activeFilterCount}
+              </span>
+            )}
+            <span>{mobileExpanded ? '▲' : '▼'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onResetSession}
             title="Restart current deck from item 1"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E0D4] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#52505B] transition-colors duration-200 hover:bg-[#FAF7F2] hover:text-[#121216] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#E7E0D4] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#52505B] transition-colors duration-200 hover:bg-[#FAF7F2] hover:text-[#121216] dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#A09EAB] dark:hover:bg-[#1E1E2B] dark:hover:text-[#FAF7F2]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Restart Deck</span>
@@ -106,13 +130,13 @@ export function FilterBar({
               }
               className="rounded-lg px-2 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#7C3AED] transition-colors duration-200 hover:bg-[rgba(124,58,237,0.10)] dark:text-[#C4B5FD] dark:hover:bg-[#8B5CF6]/15"
             >
-              Clear Filters
+              Clear
             </button>
           )}
         </div>
       </div>
 
-      <div className="mt-3.5 space-y-3">
+      <div className={`${mobileExpanded ? 'block' : 'hidden'} md:block mt-3.5 space-y-3`}>
         {/* Topics */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">

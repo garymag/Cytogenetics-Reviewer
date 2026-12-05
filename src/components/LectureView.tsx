@@ -196,7 +196,7 @@ const CodeExampleCard: React.FC<{
           : 'border-[#E7E0D4] dark:border-[#282836] bg-[#FFFFFF] dark:bg-[#15151D]'
       }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#12121A]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3 border-b border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#12121A]">
         <div className="flex flex-wrap items-center gap-2">
           {isSpotlighted && (
             <span className="inline-flex items-center px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[#FACC15] text-[#121216]">
@@ -230,32 +230,32 @@ const CodeExampleCard: React.FC<{
       </div>
 
       {example.caption && (
-        <p className="px-4 py-2.5 text-[0.875rem] leading-[1.6] text-[#2D2C36] dark:text-[#DBD8E3] border-b border-[#E7E0D4]/70 dark:border-[#282836]/70">
+        <p className="px-3 py-2.5 sm:px-4 text-[0.8125rem] sm:text-[0.875rem] leading-[1.6] text-[#2D2C36] dark:text-[#DBD8E3] border-b border-[#E7E0D4]/70 dark:border-[#282836]/70">
           <RichText text={example.caption} mode="highlighter" searchQuery={searchQuery} />
         </p>
       )}
 
-      <div className="bg-[#F2ECE1] dark:bg-[#07070A] px-4 py-3.5 overflow-x-auto">
-        <pre className="m-0 bg-transparent border-0 p-0 text-[0.875rem] leading-[1.65] font-mono text-[#121216] dark:text-[#F4F1FA] whitespace-pre">
+      <div className="bg-[#F2ECE1] dark:bg-[#07070A] px-3 py-3 sm:px-4 sm:py-3.5 overflow-x-auto">
+        <pre className="m-0 bg-transparent border-0 p-0 text-[0.8125rem] sm:text-[0.875rem] leading-[1.65] font-mono text-[#121216] dark:text-[#F4F1FA] whitespace-pre">
           {example.code}
         </pre>
       </div>
 
       {revealed && (
-        <div className="border-t border-[#10B981]/30 dark:border-[#34D399]/30 bg-[#ECFDF5] dark:bg-[#064E3B]/25 px-4 py-3.5">
+        <div className="border-t border-[#10B981]/30 dark:border-[#34D399]/30 bg-[#ECFDF5] dark:bg-[#064E3B]/25 px-3 py-3 sm:px-4 sm:py-3.5">
           <div className="flex items-center gap-2 mb-1.5">
             <span className="text-[0.75rem] font-bold uppercase tracking-wider text-[#047857] dark:text-[#34D399]">
               Expected Output / Verification
             </span>
           </div>
-          <pre className="m-0 bg-transparent border-0 p-0 text-[0.875rem] leading-[1.6] font-mono text-[#065F46] dark:text-[#A7F3D0] whitespace-pre-wrap">
+          <pre className="m-0 bg-transparent border-0 p-0 text-[0.8125rem] sm:text-[0.875rem] leading-[1.6] font-mono text-[#065F46] dark:text-[#A7F3D0] whitespace-pre-wrap">
             {example.output}
           </pre>
         </div>
       )}
 
       {example.annotations && example.annotations.length > 0 && (
-        <div className="border-t border-[#E7E0D4] dark:border-[#282836] px-4 py-4 bg-[#FAF7F2]/60 dark:bg-[#101017]">
+        <div className="border-t border-[#E7E0D4] dark:border-[#282836] px-3 py-3.5 sm:px-4 sm:py-4 bg-[#FAF7F2]/60 dark:bg-[#101017]">
           <p className="text-[0.75rem] font-bold uppercase tracking-wider text-[#52505B] dark:text-[#A09EAB] mb-2">
             Step-by-Step Breakdown
           </p>
@@ -290,16 +290,23 @@ const ComparisonTableCard: React.FC<{
           : 'border-[#E7E0D4] dark:border-[#282836] bg-[#FFFFFF] dark:bg-[#15151D]'
       }`}
     >
-      <div className="px-4 py-3 border-b border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#12121A]">
-        <div className="flex flex-wrap items-center gap-2">
-          {isTableSpotlighted && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[#FACC15] text-[#121216]">
-              ★ Exact Part Referenced
+      <div className="px-3 py-2.5 sm:px-4 sm:py-3 border-b border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#12121A]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {isTableSpotlighted && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-[#FACC15] text-[#121216]">
+                ★ Exact Part Referenced
+              </span>
+            )}
+            <h4 className="text-[0.9375rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
+              <RichText text={table.title} mode="highlighter" searchQuery={searchQuery} />
+            </h4>
+          </div>
+          {table.headers.length >= 3 && (
+            <span className="sm:hidden text-[0.6875rem] font-medium text-[#52505B] dark:text-[#A09EAB]">
+              Swipe horizontally →
             </span>
           )}
-          <h4 className="text-[0.9375rem] font-semibold text-[#121216] dark:text-[#FAF7F2]">
-            <RichText text={table.title} mode="highlighter" searchQuery={searchQuery} />
-          </h4>
         </div>
         {table.caption && (
           <p className="mt-1 text-[0.8125rem] text-[#2D2C36] dark:text-[#DBD8E3]">
@@ -308,13 +315,13 @@ const ComparisonTableCard: React.FC<{
         )}
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse text-[0.9375rem]">
+        <table className="w-full text-left border-collapse text-[0.8125rem] sm:text-[0.9375rem]">
           <thead>
             <tr className="bg-[#7C3AED]/[0.08] dark:bg-[#8B5CF6]/[0.15] border-b border-[#E7E0D4] dark:border-[#282836]">
               {table.headers.map((header, idx) => (
                 <th
                   key={idx}
-                  className="px-4 py-3 font-semibold text-[#5B21B6] dark:text-[#DDD6FE] whitespace-nowrap"
+                  className="px-3 py-2.5 sm:px-4 sm:py-3 font-semibold text-[#5B21B6] dark:text-[#DDD6FE] sm:whitespace-nowrap"
                 >
                   {header}
                 </th>
@@ -339,9 +346,9 @@ const ComparisonTableCard: React.FC<{
                   {row.map((cell, cellIdx) => (
                     <td
                       key={cellIdx}
-                      className={`px-4 py-3.5 align-top leading-[1.68] ${
+                      className={`px-3 py-2.5 sm:px-4 sm:py-3.5 align-top leading-[1.6] sm:leading-[1.68] ${
                         cellIdx === 0
-                          ? 'font-semibold text-[#121216] dark:text-[#FAF7F2] min-w-[9.5rem]'
+                          ? 'font-semibold text-[#121216] dark:text-[#FAF7F2] min-w-[7rem] sm:min-w-[9.5rem]'
                           : 'text-[#2D2C36] dark:text-[#DBD8E3]'
                       }`}
                     >
@@ -437,6 +444,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileOutlineOpen, setMobileOutlineOpen] = useState(false);
   const [textSize, setTextSize] = useState<LectureTextSize>(readInitialTextSize);
   const [objectivesOpen, setObjectivesOpen] = useState(true);
   const [activeSectionId, setActiveSectionId] = useState<string>('');
@@ -580,13 +588,14 @@ export const LectureView: React.FC<LectureViewProps> = ({
   const handleJumpToSection = (sectionId: string) => {
     programmaticScrollLockUntilRef.current = Date.now() + 900;
     setActiveSectionId(sectionId);
+    setMobileOutlineOpen(false);
     scrollToLectureElement(sectionId, sectionId);
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Top Lecture Progress & Controls Strip */}
-      <div className="bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-5 shadow-xs space-y-4">
+      <div className="bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-4 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-[1.125rem] font-bold text-[#121216] dark:text-[#FAF7F2]">
@@ -658,7 +667,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search terms (Kozak, Taq, FISH)..."
-                className="w-full rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] px-3 py-2 text-[0.8125rem] text-[#121216] dark:text-[#FAF7F2] placeholder-[#52505B] dark:placeholder-[#A09EAB] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#8B5CF6]"
+                className="w-full rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] px-3 py-2 text-[1rem] sm:text-[0.8125rem] text-[#121216] dark:text-[#FAF7F2] placeholder-[#52505B] dark:placeholder-[#A09EAB] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:focus:ring-[#8B5CF6]"
               />
             </div>
 
@@ -790,7 +799,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
         </aside>
 
         {/* Main Reading Canvas */}
-        <article className="lg:col-span-9 bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-6 sm:p-10 shadow-xs space-y-8">
+        <article className="lg:col-span-9 bg-[#FFFFFF] dark:bg-[#15151D] rounded-xl border border-[#E7E0D4] dark:border-[#282836] p-4 sm:p-8 lg:p-10 shadow-xs space-y-6 sm:space-y-8">
           {/* Search mismatch helper banner */}
           {normalizedQuery &&
             !lectureMatchesQuery(currentLecture, currentTopic.title, normalizedQuery) &&
@@ -832,24 +841,24 @@ export const LectureView: React.FC<LectureViewProps> = ({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => onToggleReviewed(selectedTopicId)}
-                  className={`px-3 py-1.5 rounded-lg text-[0.8125rem] font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6] ${
+                  className={`min-h-[42px] sm:min-h-0 px-3 py-1.5 rounded-lg text-[0.8125rem] font-semibold border transition-colors text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6] ${
                     isReviewed
                       ? 'bg-[#FACC15]/25 border-[#FACC15] text-[#854D0E] dark:text-[#FACC15] hover:bg-[#FACC15]/35 dark:hover:bg-[#FACC15]/30'
                       : 'bg-[#FAF7F2] dark:bg-[#0B0B0F] border-[#E7E0D4] dark:border-[#282836] text-[#52505B] dark:text-[#A09EAB] hover:text-[#121216] dark:hover:text-[#FAF7F2] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B]'
                   }`}
                 >
-                  {isReviewed ? 'Reviewed ✓' : 'Mark as Reviewed'}
+                  {isReviewed ? 'Reviewed ✓' : 'Mark Reviewed'}
                 </button>
                 <button
                   type="button"
                   onClick={() => onQuizTopic(selectedTopicId)}
-                  className="px-3.5 py-1.5 rounded-lg text-[0.8125rem] font-semibold bg-[#EA580C] hover:bg-[#C2410C] text-white dark:bg-[#F97316] dark:hover:bg-[#FB923C] dark:text-[#0B0B0F] transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] dark:focus-visible:ring-[#F97316]"
+                  className="min-h-[42px] sm:min-h-0 px-3.5 py-1.5 rounded-lg text-[0.8125rem] font-semibold bg-[#EA580C] hover:bg-[#C2410C] text-white dark:bg-[#F97316] dark:hover:bg-[#FB923C] dark:text-[#0B0B0F] transition-colors shadow-xs text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] dark:focus-visible:ring-[#F97316]"
                 >
-                  Quiz This Topic ({topicQuestionCounts[selectedTopicId]} Qs)
+                  Quiz Topic ({topicQuestionCounts[selectedTopicId]} Qs)
                 </button>
               </div>
             </div>
@@ -908,22 +917,31 @@ export const LectureView: React.FC<LectureViewProps> = ({
             )}
           </div>
 
-          {/* Mobile / Tablet Compact Section Jump Pills */}
+          {/* Mobile / Tablet Collapsible Section Jump Drawer */}
           <nav
             aria-label="Jump to Section"
-            className="lg:hidden rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0F0F15] p-4 space-y-2.5"
+            className="lg:hidden rounded-xl border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0F0F15] p-3.5 space-y-2.5"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[0.75rem] font-bold uppercase tracking-wider text-[#52505B] dark:text-[#A09EAB]">
-                Jump to Section
+            <button
+              type="button"
+              onClick={() => setMobileOutlineOpen((prev) => !prev)}
+              className="w-full flex items-center justify-between gap-2 text-left"
+            >
+              <span className="text-[0.8125rem] font-bold uppercase tracking-wider text-[#121216] dark:text-[#FAF7F2]">
+                Jump to Section ({currentLecture.sections.length} sections)
               </span>
-              {normalizedQuery && matchingSectionIds.size > 0 && (
-                <span className="text-[0.75rem] font-semibold text-[#047857] dark:text-[#A7F3D0]">
-                  {matchingSectionIds.size} match{matchingSectionIds.size > 1 ? 'es' : ''}
+              <span className="flex items-center gap-2">
+                {normalizedQuery && matchingSectionIds.size > 0 && (
+                  <span className="text-[0.75rem] font-semibold text-[#047857] dark:text-[#A7F3D0]">
+                    {matchingSectionIds.size} match{matchingSectionIds.size > 1 ? 'es' : ''}
+                  </span>
+                )}
+                <span className="text-xs font-semibold text-[#52505B] dark:text-[#A09EAB]">
+                  {mobileOutlineOpen ? '▲' : '▼'}
                 </span>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-2">
+              </span>
+            </button>
+            <div className={`${mobileOutlineOpen ? 'flex' : 'hidden'} flex-wrap gap-2 pt-1`}>
               {currentLecture.sections.map((section, idx) => {
                 const isMatch = matchingSectionIds.has(section.id);
                 return (
@@ -945,7 +963,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
           </nav>
 
           {/* Major Zero-Omission Content Sections */}
-          <div className="space-y-10">
+          <div className="space-y-8 sm:space-y-10">
             {currentLecture.sections.map((section, secIdx) => {
               const isMatch = matchingSectionIds.has(section.id);
               const isSpotlightedSection = Boolean(
@@ -961,13 +979,13 @@ export const LectureView: React.FC<LectureViewProps> = ({
                 <section
                   key={section.id}
                   id={section.id}
-                  className={`scroll-mt-24 space-y-6 ${
-                    secIdx > 0 ? 'pt-9 border-t border-[#E7E0D4] dark:border-[#282836]' : ''
+                  className={`scroll-mt-24 space-y-5 sm:space-y-6 ${
+                    secIdx > 0 ? 'pt-7 sm:pt-9 border-t border-[#E7E0D4] dark:border-[#282836]' : ''
                   } ${
                     isSpotlightedSection
-                      ? 'rounded-xl ring-2 ring-[#7C3AED]/70 dark:ring-[#8B5CF6]/70 p-4 sm:p-5 -mx-4 sm:-mx-5 bg-[#7C3AED]/[0.025] dark:bg-[#8B5CF6]/[0.05]'
+                      ? 'rounded-xl ring-2 ring-[#7C3AED]/70 dark:ring-[#8B5CF6]/70 mx-0 p-3.5 sm:p-5 bg-[#7C3AED]/[0.025] dark:bg-[#8B5CF6]/[0.05]'
                       : isMatch
-                      ? 'rounded-xl ring-2 ring-[#10B981]/45 dark:ring-[#34D399]/45 p-4 -mx-4 bg-[#10B981]/[0.03] dark:bg-[#10B981]/[0.05]'
+                      ? 'rounded-xl ring-2 ring-[#10B981]/45 dark:ring-[#34D399]/45 mx-0 p-3.5 sm:p-5 bg-[#10B981]/[0.03] dark:bg-[#10B981]/[0.05]'
                       : ''
                   }`}
                 >
@@ -1191,50 +1209,50 @@ export const LectureView: React.FC<LectureViewProps> = ({
                   questions immediately.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => onToggleReviewed(selectedTopicId)}
-                  className={`px-3.5 py-2 rounded-lg text-[0.875rem] font-semibold border transition-colors ${
+                  className={`min-h-[42px] sm:min-h-0 px-3.5 py-2 rounded-lg text-[0.875rem] font-semibold border transition-colors text-center ${
                     isReviewed
                       ? 'bg-[#FACC15] border-[#FACC15] text-[#121216] hover:bg-[#EAB308] dark:hover:bg-[#EAB308]'
                       : 'bg-[#FFFFFF] dark:bg-[#15151D] border-[#E7E0D4] dark:border-[#282836] text-[#121216] dark:text-[#FAF7F2] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B]'
                   }`}
                 >
-                  {isReviewed ? 'Reviewed ✓' : 'Mark as Reviewed'}
+                  {isReviewed ? 'Reviewed ✓' : 'Mark Reviewed'}
                 </button>
                 <button
                   type="button"
                   onClick={() => onQuizTopic(selectedTopicId)}
-                  className="px-4 py-2 rounded-lg text-[0.875rem] font-semibold bg-[#EA580C] hover:bg-[#C2410C] text-white dark:bg-[#F97316] dark:hover:bg-[#FB923C] dark:text-[#0B0B0F] transition-colors"
+                  className="min-h-[42px] sm:min-h-0 px-4 py-2 rounded-lg text-[0.875rem] font-semibold bg-[#EA580C] hover:bg-[#C2410C] text-white dark:bg-[#F97316] dark:hover:bg-[#FB923C] dark:text-[#0B0B0F] transition-colors text-center"
                 >
                   Quiz This Topic →
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
               {prevTopic ? (
                 <button
                   type="button"
                   onClick={() => handleSelectTopic(prevTopic.id)}
-                  className="px-4 py-2 rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] text-[0.875rem] font-medium text-[#121216] dark:text-[#FAF7F2] hover:border-[#7C3AED] dark:hover:border-[#8B5CF6] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B] transition-colors"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] text-[0.875rem] font-medium text-[#121216] dark:text-[#FAF7F2] hover:border-[#7C3AED] dark:hover:border-[#8B5CF6] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B] transition-colors text-center sm:text-left"
                 >
                   ← Previous: {prevTopic.title}
                 </button>
               ) : (
-                <div />
+                <div className="hidden sm:block" />
               )}
               {nextTopic ? (
                 <button
                   type="button"
                   onClick={() => handleSelectTopic(nextTopic.id)}
-                  className="px-4 py-2 rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] text-[0.875rem] font-medium text-[#121216] dark:text-[#FAF7F2] hover:border-[#7C3AED] dark:hover:border-[#8B5CF6] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B] transition-colors"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg border border-[#E7E0D4] dark:border-[#282836] bg-[#FAF7F2] dark:bg-[#0B0B0F] text-[0.875rem] font-medium text-[#121216] dark:text-[#FAF7F2] hover:border-[#7C3AED] dark:hover:border-[#8B5CF6] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1E2B] transition-colors text-center sm:text-right"
                 >
                   Next: {nextTopic.title} →
                 </button>
               ) : (
-                <div />
+                <div className="hidden sm:block" />
               )}
             </div>
           </footer>

@@ -38,10 +38,10 @@ export function QuestionCard({
   const weak = isQuestionWeak(progress);
 
   return (
-    <article className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-5 shadow-xs transition-colors duration-200 sm:p-7 dark:border-[#282836] dark:bg-[#15151D]">
+    <article className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 sm:p-7 dark:border-[#282836] dark:bg-[#15151D]">
       {/* Meta header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7E0D4]/70 pb-4 dark:border-[#282836]">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7E0D4]/70 pb-3 sm:pb-4 dark:border-[#282836]">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <span className="rounded-lg bg-[#F2ECE1] px-2.5 py-1 text-xs font-semibold tracking-[0.04em] tabular-nums text-[#121216] dark:bg-[#07070A] dark:text-[#FAF7F2]">
             {index + 1} / {total}
           </span>

@@ -79,7 +79,7 @@ export function ExamSetup({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       {/* Left 2 Columns: Exam Configurator */}
-      <section className="space-y-6 rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-5 shadow-xs transition-colors duration-200 sm:p-7 lg:col-span-2 dark:border-[#282836] dark:bg-[#15151D]">
+      <section className="space-y-6 rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 sm:p-7 lg:col-span-2 dark:border-[#282836] dark:bg-[#15151D]">
         <div className="border-b border-[#E7E0D4]/70 pb-4 dark:border-[#282836]">
           <h2 className="text-[1.25rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#121216] sm:text-[1.5rem] dark:text-[#FAF7F2]">
             Configure Mock Exam
@@ -305,7 +305,7 @@ export function ExamSetup({
             type="button"
             disabled={effectiveCount === 0}
             onClick={handleStart}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-6 py-3 text-sm font-bold text-[#FFFFFF] shadow-sm transition-colors duration-200 hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
+            className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-6 py-3 text-sm font-bold text-[#FFFFFF] shadow-sm transition-colors duration-200 hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
           >
             <Play className="h-4 w-4 fill-current" />
             <span>Start Mock Exam</span>

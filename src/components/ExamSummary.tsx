@@ -258,7 +258,7 @@ export function ExamSummary({
             return (
               <article
                 key={q.id}
-                className={`rounded-xl border p-4 transition-colors duration-200 ${
+                className={`rounded-xl border p-3.5 sm:p-4 transition-colors duration-200 ${
                   ok
                     ? 'border-[#E7E0D4] bg-[#FFFFFF] dark:border-[#282836] dark:bg-[#0B0B0F]/40'
                     : 'border-[#EF4444]/65 bg-[#EF4444]/8 dark:border-[#EF4444]/55 dark:bg-[#EF4444]/12'
@@ -365,7 +365,7 @@ export function ExamSummary({
                           focusHint: connection.focusHint,
                         })
                       }
-                      className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#7C3AED] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#6D28D9] dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
+                      className="w-full sm:w-auto min-h-[40px] sm:min-h-0 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#7C3AED] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#6D28D9] dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED]"
                     >
                       <span>Jump to {connection.partKindLabel}</span>
                       <ArrowRight className="h-3.5 w-3.5" />

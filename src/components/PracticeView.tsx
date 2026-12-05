@@ -245,24 +245,24 @@ export function PracticeView({
           )}
 
           {/* Action & Navigation Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 dark:border-[#282836] dark:bg-[#15151D]">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-3.5 shadow-xs transition-colors duration-200 sm:p-4 dark:border-[#282836] dark:bg-[#15151D]">
             <button
               type="button"
               onClick={goPrev}
               disabled={safeIndex === 0}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2.5 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
+              className="inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2.5 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Previous</span>
             </button>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-1 sm:flex-initial items-center gap-2.5">
               {currentQuestion.type === 'identification' && !isSubmitted && (
                 <button
                   type="button"
                   onClick={() => submitCurrentAnswer()}
                   disabled={!isAnswerProvided(currentAnswer)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
+                  className="inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-4 sm:px-5 py-2.5 text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
                 >
                   <Check className="h-4 w-4" />
                   <span>Check Answer</span>
@@ -273,20 +273,20 @@ export function PracticeView({
                 <button
                   type="button"
                   onClick={goNext}
-                  className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors duration-200 ${
+                  className={`inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl px-4 sm:px-5 py-2.5 text-sm font-bold transition-colors duration-200 ${
                     isSubmitted
                       ? 'bg-[#EA580C] text-[#FFFFFF] shadow-xs hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]'
                       : 'border border-[#E7E0D4] bg-[#FAF7F2] text-[#121216] hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]'
                   }`}
                 >
-                  <span>Next Question</span>
+                  <span>Next</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handleRestartDeck}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
+                  className="inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-4 sm:px-5 py-2.5 text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>Restart Deck</span>
@@ -295,8 +295,8 @@ export function PracticeView({
             </div>
           </div>
 
-          {/* Keyboard Shortcuts Bar */}
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-xl border border-[#E7E0D4] bg-[#F2ECE1]/75 px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-[#52505B] transition-colors duration-200 dark:border-[#282836] dark:bg-[#07070A] dark:text-[#A09EAB]">
+          {/* Keyboard Shortcuts Bar (Desktop / Tablet Only) */}
+          <div className="hidden md:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-xl border border-[#E7E0D4] bg-[#F2ECE1]/75 px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-[#52505B] transition-colors duration-200 dark:border-[#282836] dark:bg-[#07070A] dark:text-[#A09EAB]">
             <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.04em] text-[#121216] dark:text-[#FAF7F2]">
               <Keyboard className="h-3.5 w-3.5 text-[#7C3AED] dark:text-[#8B5CF6]" />
               Shortcuts:

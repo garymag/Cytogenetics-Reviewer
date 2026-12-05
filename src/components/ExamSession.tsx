@@ -172,9 +172,9 @@ export function ExamSession({
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-2">
             <div
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-sm font-bold tabular-nums transition-colors duration-200 ${timerTone}`}
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-sm font-bold tabular-nums transition-colors duration-200 ${timerTone}`}
             >
               <Clock className="h-4 w-4" />
               <span>
@@ -184,23 +184,25 @@ export function ExamSession({
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowMobileNav((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E0D4] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#121216] transition-colors duration-200 lg:hidden dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2]"
-            >
-              <Grid className="h-4 w-4" />
-              <span>Map</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowMobileNav((v) => !v)}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E7E0D4] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#121216] transition-colors duration-200 hover:bg-[#FAF7F2] lg:hidden dark:border-[#282836] dark:bg-[#0B0B0F]/60 dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
+              >
+                <Grid className="h-4 w-4" />
+                <span>Map</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handleRequestSubmit}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#EA580C] px-4 py-2 text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
-            >
-              <Send className="h-4 w-4" />
-              <span>Submit Exam</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleRequestSubmit}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#EA580C] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
+              >
+                <Send className="h-4 w-4" />
+                <span>Submit Exam</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -237,12 +239,12 @@ export function ExamSession({
             autoFocusInput={true}
           />
 
-          <div className="flex items-center justify-between rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 dark:border-[#282836] dark:bg-[#15151D]">
+          <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-3.5 shadow-xs transition-colors duration-200 sm:p-4 dark:border-[#282836] dark:bg-[#15151D]">
             <button
               type="button"
               onClick={goPrev}
               disabled={currentIndex === 0}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2.5 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
+              className="inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2.5 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Previous</span>
@@ -252,7 +254,7 @@ export function ExamSession({
               <button
                 type="button"
                 onClick={goNext}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
+                className="inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
               >
                 <span>Next</span>
                 <ArrowRight className="h-4 w-4" />
@@ -261,7 +263,7 @@ export function ExamSession({
               <button
                 type="button"
                 onClick={handleRequestSubmit}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
+                className="inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
               >
                 <Send className="h-4 w-4" />
                 <span>Finish &amp; Grade</span>
@@ -324,11 +326,11 @@ export function ExamSession({
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2.5">
+            <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
-                className="rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
+                className="w-full sm:w-auto min-h-[42px] rounded-xl border border-[#E7E0D4] bg-[#FAF7F2] px-4 py-2 text-sm font-semibold text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#0B0B0F] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
               >
                 Keep Reviewing
               </button>
@@ -338,7 +340,7 @@ export function ExamSession({
                   setShowConfirmModal(false);
                   onSubmitExam(elapsedSeconds);
                 }}
-                className="rounded-xl bg-[#EA580C] px-4 py-2 text-sm font-bold text-[#FFFFFF] transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
+                className="w-full sm:w-auto min-h-[42px] rounded-xl bg-[#EA580C] px-4 py-2 text-sm font-bold text-[#FFFFFF] transition-colors duration-200 hover:bg-[#C2410C] dark:bg-[#F97316] dark:text-[#0B0B0F] dark:hover:bg-[#FB923C]"
               >
                 Submit &amp; Grade
               </button>

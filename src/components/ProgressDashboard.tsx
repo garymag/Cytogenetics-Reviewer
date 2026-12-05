@@ -64,38 +64,38 @@ export function ProgressDashboard({
   return (
     <div className="space-y-6">
       {/* Top KPI Cards */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 sm:p-5 dark:border-[#282836] dark:bg-[#15151D]">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="flex flex-col-reverse items-start justify-between gap-2.5 rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-3.5 shadow-xs transition-colors duration-200 sm:flex-row sm:items-center sm:gap-3 sm:p-5 dark:border-[#282836] dark:bg-[#15151D]">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
               <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
               <span>Mastered</span>
             </div>
-            <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#121216] dark:text-[#FAF7F2]">
+            <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-extrabold tabular-nums text-[#121216] dark:text-[#FAF7F2]">
               {stats.masteredCount}{' '}
               <span className="text-sm font-semibold tabular-nums text-[#52505B] dark:text-[#A09EAB]">
                 / {stats.totalQuestions}
               </span>
             </p>
             <p className="mt-0.5 text-xs font-semibold tabular-nums text-[#A16207] dark:text-[#FACC15]">
-              {masteryPct}% of question bank
+              {masteryPct}% of bank
             </p>
           </div>
           <MasteryRing
             percentage={masteryPct}
-            size={56}
-            strokeWidth={6}
+            size={48}
+            strokeWidth={5.5}
             showLabel
             ariaLabel="Overall mastery"
           />
         </div>
 
-        <div className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 sm:p-5 dark:border-[#282836] dark:bg-[#15151D]">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
+        <div className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-3.5 shadow-xs transition-colors duration-200 sm:p-5 dark:border-[#282836] dark:bg-[#15151D]">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
             <Target className="h-4 w-4 text-[#7C3AED] dark:text-[#8B5CF6]" />
             <span>Accuracy</span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#121216] dark:text-[#FAF7F2]">
+          <p className="mt-2 text-xl sm:text-2xl font-extrabold tabular-nums text-[#121216] dark:text-[#FAF7F2]">
             {stats.overallAccuracy !== null ? `${stats.overallAccuracy}%` : '—'}
           </p>
           <p className="mt-0.5 text-xs font-medium tabular-nums text-[#52505B] dark:text-[#A09EAB]">
@@ -103,12 +103,12 @@ export function ProgressDashboard({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 sm:p-5 dark:border-[#282836] dark:bg-[#15151D]">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
+        <div className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-3.5 shadow-xs transition-colors duration-200 sm:p-5 dark:border-[#282836] dark:bg-[#15151D]">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
             <AlertCircle className="h-4 w-4 text-[#EC4899] dark:text-[#F472B6]" />
             <span>Weak / Missed</span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#121216] dark:text-[#FAF7F2]">
+          <p className="mt-2 text-xl sm:text-2xl font-extrabold tabular-nums text-[#121216] dark:text-[#FAF7F2]">
             {stats.weakCount}
           </p>
           <p className="mt-0.5 text-xs font-medium text-[#52505B] dark:text-[#A09EAB]">
@@ -116,35 +116,35 @@ export function ProgressDashboard({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 sm:p-5 dark:border-[#282836] dark:bg-[#15151D]">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
+        <div className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-3.5 shadow-xs transition-colors duration-200 sm:p-5 dark:border-[#282836] dark:bg-[#15151D]">
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#52505B] dark:text-[#A09EAB]">
               <Flame className="h-4 w-4 text-[#A16207] dark:text-[#FACC15]" />
               <span>Best Streak</span>
             </div>
             {bestStreak >= 5 && (
-              <span className="rounded-full border border-[#FACC15] bg-[#FACC15] px-2 py-0.5 text-xs font-semibold tracking-[0.04em] text-[#121216] dark:text-[#0B0B0F]">
+              <span className="hidden sm:inline-flex rounded-full border border-[#FACC15] bg-[#FACC15] px-2 py-0.5 text-xs font-semibold tracking-[0.04em] text-[#121216] dark:text-[#0B0B0F]">
                 Milestone
               </span>
             )}
           </div>
-          <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#A16207] dark:text-[#FACC15]">
+          <p className="mt-2 text-xl sm:text-2xl font-extrabold tabular-nums text-[#A16207] dark:text-[#FACC15]">
             {bestStreak}
           </p>
           <p className="mt-0.5 text-xs font-medium text-[#52505B] dark:text-[#A09EAB]">
-            Consecutive correct answers
+            Consecutive correct
           </p>
         </div>
       </section>
 
       {/* Topic Mastery Grid */}
-      <section className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-5 shadow-xs transition-colors duration-200 sm:p-6 dark:border-[#282836] dark:bg-[#15151D]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7E0D4]/70 pb-4 dark:border-[#282836]">
+      <section className="rounded-2xl border border-[#E7E0D4] bg-[#FFFFFF] p-4 shadow-xs transition-colors duration-200 sm:p-6 dark:border-[#282836] dark:bg-[#15151D]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E0D4]/70 pb-4 dark:border-[#282836]">
           <div>
             <h2 className="text-[1.25rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#121216] sm:text-[1.5rem] dark:text-[#FAF7F2]">
               Mastery by Topic
             </h2>
-            <p className="mt-0.5 max-w-[65ch] text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] tabular-nums text-[#52505B] dark:text-[#A09EAB]">
+            <p className="mt-0.5 max-w-[65ch] text-[0.875rem] sm:text-[0.9375rem] font-normal leading-[1.65] tracking-[0.005em] tabular-nums text-[#52505B] dark:text-[#A09EAB]">
               {reviewedTopics.length}/{TOPICS.length} lectures reviewed • Jump straight into Lecture
               or Practice Mode for any topic.
             </p>
@@ -153,7 +153,7 @@ export function ProgressDashboard({
             <button
               type="button"
               onClick={onDrillWeakItems}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#BE185D] px-3.5 py-2 text-xs font-semibold tracking-[0.04em] tabular-nums text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#9D174D] dark:bg-[#F472B6] dark:text-[#0B0B0F] dark:hover:bg-[#F9A8D4]"
+              className="inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-[#BE185D] px-3.5 py-2 text-xs font-semibold tracking-[0.04em] tabular-nums text-[#FFFFFF] shadow-xs transition-colors duration-200 hover:bg-[#9D174D] dark:bg-[#F472B6] dark:text-[#0B0B0F] dark:hover:bg-[#F9A8D4]"
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>Drill {stats.weakCount} Missed Items</span>
@@ -207,11 +207,11 @@ export function ProgressDashboard({
                     size="sm"
                     ariaLabel={`${topic.shortTitle} mastery`}
                   />
-                  <div className="mt-3 flex flex-wrap items-center gap-4">
+                  <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
                     <button
                       type="button"
                       onClick={() => onReadTopic(topic.id)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.04em] text-[#52505B] transition-colors duration-200 hover:text-[#121216] dark:text-[#A09EAB] dark:hover:text-[#FAF7F2]"
+                      className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[#E7E0D4] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#121216] transition-colors duration-200 hover:bg-[#F2ECE1] dark:border-[#282836] dark:bg-[#15151D] dark:text-[#FAF7F2] dark:hover:bg-[#1E1E2B]"
                     >
                       <FileText className="h-3.5 w-3.5" />
                       <span>Read Lecture</span>
@@ -219,10 +219,10 @@ export function ProgressDashboard({
                     <button
                       type="button"
                       onClick={() => onDrillTopic(topic.id)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.04em] text-[#7C3AED] transition-colors duration-200 hover:text-[#6D28D9] dark:text-[#C4B5FD] dark:hover:text-[#FAF7F2]"
+                      className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[#7C3AED]/30 bg-[#7C3AED]/[0.08] px-2.5 py-1.5 text-xs font-semibold tracking-[0.04em] text-[#6D28D9] transition-colors duration-200 hover:bg-[#7C3AED]/15 dark:border-[#8B5CF6]/35 dark:bg-[#8B5CF6]/15 dark:text-[#DDD6FE] dark:hover:bg-[#8B5CF6]/25"
                     >
                       <BookOpen className="h-3.5 w-3.5" />
-                      <span>Practice {topic.shortTitle}</span>
+                      <span className="truncate">Practice {topic.shortTitle}</span>
                     </button>
                   </div>
                 </div>

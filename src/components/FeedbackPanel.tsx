@@ -34,7 +34,7 @@ export function FeedbackPanel({
 
   return (
     <div
-      className={`animate-fade-slide rounded-2xl border p-4 transition-colors duration-200 sm:p-5 space-y-3.5 ${
+      className={`animate-fade-slide rounded-2xl border p-3.5 transition-colors duration-200 sm:p-5 space-y-3.5 ${
         isCorrect
           ? 'border-[#10B981]/70 bg-[#10B981]/10 dark:border-[#10B981]/60 dark:bg-[#10B981]/15'
           : 'border-[#EF4444]/70 bg-[#EF4444]/10 dark:border-[#EF4444]/60 dark:bg-[#EF4444]/15'
@@ -178,7 +178,7 @@ export function FeedbackPanel({
                 focusHint: connection.focusHint,
               })
             }
-            className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-[0.8125rem] font-semibold text-white shadow-xs transition-colors hover:bg-[#6D28D9] dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6]"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-0 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-[0.8125rem] font-semibold text-white shadow-xs transition-colors hover:bg-[#6D28D9] dark:bg-[#8B5CF6] dark:hover:bg-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:focus-visible:ring-[#8B5CF6]"
           >
             <span>Jump to {connection.partKindLabel}</span>
             <ArrowRight className="h-4 w-4" />

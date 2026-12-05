@@ -62,7 +62,7 @@ export function IdentificationInput({
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className={`w-full rounded-xl border px-4 py-3 pr-10 font-mono text-[0.875rem] font-medium leading-[1.6] tracking-[0em] outline-none transition-colors duration-200 sm:text-[0.9375rem] ${borderClass} disabled:cursor-default`}
+            className={`w-full rounded-xl border px-4 py-3 pr-10 font-mono text-[1rem] font-medium leading-[1.6] tracking-[0em] outline-none transition-colors duration-200 sm:text-[0.9375rem] ${borderClass} disabled:cursor-default`}
           />
           {showValidation && (
             <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2">

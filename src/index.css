@@ -58,6 +58,11 @@
     color-scheme: dark;
   }
 
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   code,
   pre,
   kbd,
@@ -94,6 +99,7 @@
     border-radius: 0.75rem;
     padding: 0.875rem 1rem;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   pre code {

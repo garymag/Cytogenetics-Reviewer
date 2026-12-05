@@ -246,7 +246,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#121216] transition-colors duration-200 dark:bg-[#0B0B0F] dark:text-[#FAF7F2]">
+    <div className="min-h-screen overflow-x-clip bg-[#FAF7F2] text-[#121216] transition-colors duration-200 dark:bg-[#0B0B0F] dark:text-[#FAF7F2]">
       <Header
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -261,7 +261,7 @@ export function App() {
         onToggleTheme={toggleTheme}
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-6xl px-3 py-4 pb-10 sm:px-6 sm:py-8 sm:pb-12">
         {activeTab === 'lecture' && (
           <LectureView
             selectedTopicId={selectedLectureTopic}
